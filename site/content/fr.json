@@ -305,5 +305,10 @@
       "Passez la carte, le ticket sort.",
       ""
     ]
+  },
+  "film": {
+    "titre": "Le film de présentation",
+    "voir": "Voir le film, 35 s",
+    "son": "Regarder avec le son"
   }
 }

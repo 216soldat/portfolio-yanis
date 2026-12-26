@@ -28,18 +28,15 @@ h1, h2 { font-weight: 650; letter-spacing: -.045em; line-height: 1; margin: 0; t
 
 /* ---------- verre ---------- */
 .verre {
-  background: linear-gradient(150deg, rgb(255 255 255 / .2), rgb(255 255 255 / .06) 45%, rgb(255 255 255 / .12));
-  -webkit-backdrop-filter: blur(14px) saturate(1.6);
-  backdrop-filter: blur(14px) saturate(1.6);
+  background: linear-gradient(150deg, rgb(255 255 255 / .3), rgb(255 255 255 / .15) 45%, rgb(255 255 255 / .23));
   box-shadow:
     inset 1px 1px 1px rgb(255 255 255 / .65), inset -1px -1px 1px rgb(255 255 255 / .35),
     inset 0 0 18px rgb(255 255 255 / .12), 0 12px 36px rgb(0 0 0 / .16);
 }
 
-/* machine qui peine (voir alleger dans scene.js) : un verre plus simple, sans recalcul à chaque image */
-.leger .verre { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: linear-gradient(150deg, rgb(255 255 255 / .34), rgb(255 255 255 / .2) 45%, rgb(255 255 255 / .28)); }
-.leger.accueil .verre { background: linear-gradient(150deg, rgb(255 255 255 / .86), rgb(236 242 255 / .78)); }
-.leger:not(.accueil) .barre > .verre { background: color-mix(in srgb, var(--c0) 78%, white 22%); }
+/* pas de flou recalculé derrière le verre : le fond est déjà doux, et la page reste fluide */
+.accueil .verre { background: linear-gradient(150deg, #fff, #edf2ff); }
+html:not(.accueil) .barre > .verre { background: color-mix(in srgb, var(--c0) 74%, white); }
 
 /* ---------- barre ---------- */
 .barre { position: fixed; z-index: 20; top: max(16px, env(safe-area-inset-top)); left: 0; right: 0; display: flex; justify-content: center; gap: 8px; padding-inline: 16px; pointer-events: none; }
@@ -59,7 +56,9 @@ h1, h2 { font-weight: 650; letter-spacing: -.045em; line-height: 1; margin: 0; t
 @keyframes niveau { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
 
 /* ---------- le guide ---------- */
-.guide { position: fixed; inset: 0; z-index: 15; pointer-events: none; overflow: hidden; }
+.guide { position: fixed; inset: 0; z-index: 15; pointer-events: none; overflow: hidden; transition: opacity .3s, visibility .3s; }
+/* le robot s'efface devant le film */
+.au-film .guide { opacity: 0; visibility: hidden; }
 .guide button { position: absolute; left: 0; top: 0; width: 100px; height: 100px; padding: 0; transform-origin: 0 0; opacity: 0; will-change: transform; }
 .guide canvas { width: 100%; height: 100%; display: block; }
 .guide button::after { content: ""; position: absolute; inset: 6% 26% 10%; border-radius: 40%; pointer-events: auto; }
@@ -110,22 +109,62 @@ html:not(.accueil) .guide-invite { background: #fff; color: #0c1330; }
 
 /* ---------- keynote ---------- */
 .keynote { position: relative; }
-.diapo { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 24px; text-align: center; padding: 96px var(--marge); }
-.diapo h1, .diapo h2 { font-size: clamp(48px, 10vw, 170px); }
-.diapo p { margin: 0; font-size: clamp(17px, 1.9vw, 26px); max-width: 32em; }
+.diapo { --corps: calc(min(10vw, 19svh, 170px) * var(--k, 1)); min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 28px; text-align: center; padding: 96px var(--marge); }
+.diapo h1, .diapo h2 { font-size: var(--corps); max-width: 11.5em; }
+.diapo p { margin: 0; font-size: clamp(17px, 1.7vw, 25px); max-width: 27em; text-wrap: balance; }
+.sous { display: grid; justify-items: center; gap: 22px; }
+.voir-film { min-height: 48px; background: #ff2d3f !important; color: #fff !important; font-size: 16px; padding: 0 22px; pointer-events: auto; }
 .defiler { display: none; }
-/* la scène dessine les diapos ; le texte reste là pour les lecteurs d'écran */
-.gl .keynote { height: calc(var(--n) * 120svh + 130svh); }
-.gl .diapos { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.gl .defiler { display: block; position: fixed; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom)); margin: 0; text-align: center; font-size: 15px; opacity: 0; transition: opacity .4s; pointer-events: none; }
-.gl.debut .defiler { opacity: .9; }
+.js .keynote { height: calc(100svh + (var(--n) + .6) * 82svh); }
+.js .diapos { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.js .diapo { position: absolute; inset: 0; min-height: 0; pointer-events: none; }
+/* chaque passage se joue seul : les mots sortent par le haut, les suivants montent à leur place */
+.js .diapo .mot > span { transform: translateY(125%) rotate(5deg); transition: transform .32s cubic-bezier(.6, 0, .8, .4); }
+.js .diapo.passee .mot > span { transform: translateY(-125%); }
+.js .diapo.la .mot > span { transform: none; transition: transform .75s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0ms) + 260ms); }
+.js .diapo p, .js .voir-film { opacity: 0; transition: opacity .2s; }
+.js .diapo.la p, .js .la .voir-film { opacity: 1; transition: opacity .5s .55s, scale .35s var(--ressort); }
+.js .diapo:not(.la) .voir-film { visibility: hidden; }
+.js .diapo:not(.la) { visibility: hidden; transition: visibility 0s .35s; }
+.js .defiler { display: block; position: fixed; left: 0; right: 0; bottom: max(22px, env(safe-area-inset-bottom)); margin: 0; text-align: center; font-size: 15px; opacity: 0; transition: opacity .4s; pointer-events: none; }
+.js.debut .defiler { opacity: .9; }
+
+/* l'objet au centre, et le laser de caisse qui le change */
+.scene3d { position: absolute; left: 50%; top: 52%; width: min(100svh, 57vw); aspect-ratio: 1; translate: -50% -50%; container-type: size; display: none; }
+.js .scene3d { display: block; }
+.objet { position: absolute; inset: 0; width: 100%; height: 100%; }
+.laser { position: absolute; left: 6%; right: 6%; top: calc(50% - 2px); height: 4px; border-radius: 4px; background: #ff2d3f; box-shadow: 0 0 26px 5px rgb(255 45 63 / .6); opacity: 0; transition: opacity .16s; will-change: transform; }
+.scanne .laser { opacity: 1; }
+.goutte { position: absolute; left: -15svh; top: -15svh; width: 30svh; height: 30svh; border-radius: 50%; will-change: transform; background: radial-gradient(circle at 31% 25%, rgb(255 255 255 / .95) 0 3%, rgb(255 255 255 / .4) 7%, transparent 24%), radial-gradient(circle at 50% 50%, transparent 52%, rgb(255 255 255 / .3) 71%), radial-gradient(circle at 68% 78%, rgb(255 255 255 / .28), transparent 32%); box-shadow: inset 0 0 26px rgb(255 255 255 / .22), 0 20px 60px rgb(0 0 0 / .18); display: none; }
+.js .goutte { display: block; }
+
+@media (min-width: 821px) and (min-aspect-ratio: 95/100) {
+  .js.accueil .diapo { --col: calc((100vw - min(74svh, 42vw)) / 2 - var(--marge) - 1vw); --corps: min(calc(var(--col) * .235), 122px, 15svh); display: block; padding: 0; text-align: left; }
+  .js.accueil .diapo h1 > span:first-child, .js.accueil .diapo h2 > span:first-child { position: absolute; left: var(--marge); top: 50%; translate: 0 -50%; width: var(--col); text-wrap: wrap; }
+  .js.accueil .diapo h1 > span:nth-child(2), .js.accueil .diapo h2 > span:nth-child(2) { position: absolute; right: var(--marge); bottom: 47%; width: var(--col); text-wrap: wrap; }
+  .js.accueil .diapo > p, .js.accueil .sous { position: absolute; right: var(--marge); top: 50%; width: var(--col); }
+  .js.accueil .sous { top: 55%; }
+  .js.accueil .diapo > p { translate: 0 -50%; }
+  .js.accueil .diapo p { text-wrap: wrap; }
+  .js.accueil .sous { justify-items: start; }
+}
+
+/* ---------- le film ---------- */
+.film { padding: 12svh var(--marge) 4svh; display: grid; justify-items: center; }
+.film-cadre { position: relative; width: min(1320px, 100%, 132svh); aspect-ratio: 16 / 9; border-radius: 30px; overflow: hidden; background: #f3f6fc; box-shadow: 0 34px 90px rgb(12 19 48 / .2); }
+.film video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.film video::cue { font: 600 22px var(--police); background: rgb(12 19 48 / .8); }
+.film-son { position: absolute; left: 50%; bottom: 26px; translate: -50% 0; display: flex; align-items: center; gap: 11px; min-height: 54px; padding: 0 26px; border-radius: 99px; background: #ff2d3f; color: #fff; font-weight: 600; white-space: nowrap; box-shadow: 0 10px 34px rgb(255 45 63 / .4); transition: scale .35s var(--ressort); }
+.film-son::before { content: ""; border: solid transparent; border-width: 8px 0 8px 13px; border-left-color: #fff; }
+.film-son:hover { scale: 1.05; }
+.film-son[hidden] { display: none; }
 
 /* ---------- l'interaction de la page ---------- */
 .acte { position: relative; max-width: 1320px; margin: auto; padding: 14svh var(--marge); display: grid; justify-items: center; text-align: center; }
 .acte h2 { font-size: clamp(38px, 6vw, 88px); }
 /* un mot monte derrière un masque, légèrement penché, puis se pose */
 .mot { display: inline-block; overflow: hidden; vertical-align: bottom; padding: .06em .06em .18em; margin: -.06em -.06em -.18em; }
-.mot > span { display: inline-block; transform-origin: 0 100%; transition: transform .75s cubic-bezier(.16, 1, .3, 1); }
+.mot > span { display: inline-block; transform-origin: 0 100%; transition: transform .75s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms); }
 .monte:not(.pose) .mot > span { transform: translateY(125%) rotate(6deg); }
 .aide { margin: 18px 0 0; font-size: clamp(17px, 1.6vw, 21px); max-width: 34em; text-wrap: balance; }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
@@ -252,6 +291,16 @@ html:not(.accueil) .guide-invite { background: #fff; color: #0c1330; }
 .suite span { font-size: clamp(64px, 15vw, 240px); font-weight: 650; letter-spacing: -.06em; line-height: .95; transition: letter-spacing .7s cubic-bezier(.2, .9, .25, 1); }
 .suite:hover span { letter-spacing: -.03em; }
 
+@media (max-width: 820px), (max-aspect-ratio: 95/100) {
+  .scene3d { width: min(57svh, 118vw); top: 33%; }
+  .js .diapo { --corps: calc(min(14.5vw, 9svh, 110px) * var(--k, 1)); gap: 18px; padding: 90px 22px; }
+  .js.accueil .diapo { --corps: min(13vw, 7svh); align-content: start; padding-top: 58svh; }
+  .js.accueil .diapo h1 > span, .js.accueil .diapo h2 > span { display: block; }
+  .js.accueil .sous { gap: 14px; }
+  .film { padding-inline: 14px; }
+  .defiler { display: none !important; }
+  .film-cadre { width: min(100%, 47svh); aspect-ratio: 9 / 16; }
+}
 @media (max-width: 820px) {
   .barre { justify-content: space-between; }
   .raison { grid-template-columns: 1fr; padding: 24px 6px; }

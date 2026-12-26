@@ -305,5 +305,10 @@
       "Tap the card, the receipt prints.",
       ""
     ]
+  },
+  "film": {
+    "titre": "The introduction film",
+    "voir": "Watch the film, 35 s",
+    "son": "Watch with sound"
   }
 }

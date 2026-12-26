@@ -1,6 +1,6 @@
 // Les objets de l'accueil, modelés en volumes simples : boutique, agence, équipe, terminal.
 // Chaque sommet tient sur 16 octets : position et vide (int16, 1/20000), orientation et brillant (int8),
-// couleur et lumière propre (uint8). Les tuiles de la transition sont tirées de ces mêmes surfaces.
+// couleur et lumière propre (uint8).
 
 export const OCTETS = 16;
 export const PAS = 20000;
@@ -288,35 +288,4 @@ export function modeler(nom) {
     sommets[i * OCTETS + 15] = Math.round(lueur * 255);
   }
   return { sommets, faces: new Uint16Array(o.I), n };
-}
-
-// N tuiles réparties sur la surface, au prorata de l'aire des faces
-export function eparpiller({ sommets, faces }, N) {
-  const p = new Int16Array(sommets.buffer);
-  const T = faces.length / 3;
-  const cumul = new Float64Array(T);
-  let aire = 0;
-  for (let t = 0; t < T; t++) {
-    const [a, b, c] = [faces[t * 3] * 8, faces[t * 3 + 1] * 8, faces[t * 3 + 2] * 8];
-    const [x, y, z, u, v, w] = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2], p[c] - p[a], p[c + 1] - p[a + 1], p[c + 2] - p[a + 2]];
-    aire += hypot(y * w - z * v, z * u - x * w, x * v - y * u) / 2;
-    cumul[t] = aire;
-  }
-  const l = new Uint8Array(N * OCTETS);
-  const q = new Int16Array(l.buffer);
-  const taille = sqrt(aire / N) * 1.7;
-  for (let i = 0, t = 0; i < N; i++) {
-    const vise = ((i + Math.random()) / N) * aire;
-    while (t < T - 1 && cumul[t] < vise) t++;
-    let u = Math.random();
-    let v = Math.random();
-    if (u + v > 1) { u = 1 - u; v = 1 - v; }
-    const [a, b, c] = [faces[t * 3], faces[t * 3 + 1], faces[t * 3 + 2]];
-    for (let k = 0; k < 3; k++) q[i * 8 + k] = p[a * 8 + k] + (p[b * 8 + k] - p[a * 8 + k]) * u + (p[c * 8 + k] - p[a * 8 + k]) * v;
-    q[i * 8 + 3] = taille;
-    const de = (u + v < 0.5 ? a : u > v ? b : c) * OCTETS;
-    for (let k = 8; k < 11; k++) l[i * OCTETS + k] = sommets[de + k];
-    for (let k = 12; k < 15; k++) l[i * OCTETS + k] = sommets[de + k];
-  }
-  return l;
 }

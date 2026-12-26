@@ -4,6 +4,7 @@ import '@fontsource/ibm-plex-mono/600.css';
 import './style.css';
 import { initScene } from './scene.js';
 import { initGuide } from './guide.js';
+import { initFilm } from './film.js';
 import * as jeux from './jeux.js';
 import { initMouvement } from './mouvement.js';
 import { initMusique } from './musique.js';
@@ -26,6 +27,7 @@ for (const g of ['wheel', 'touchstart']) addEventListener(g, () => { course++; }
 
 initGuide(document.querySelector('.guide'));
 initMouvement();
+initFilm(document.querySelector('.film'), allerA);
 initMusique(document.querySelector('.son'));
 for (const nom of ['caisse', 'paiement', 'jours', 'signature', 'galerie']) {
   document.querySelectorAll(`.${nom}`).forEach((el) => jeux[nom](el));
@@ -43,14 +45,12 @@ document.querySelector('.langue')?.addEventListener('click', (e) => {
 
 // les flèches passent les diapos, comme dans une vraie présentation
 const section = document.querySelector('.keynote');
-initScene(section).then((scene) => {
-  if (!scene) return;
-  addEventListener('keydown', (e) => {
-    if (e.target.closest('input, button, a, canvas, .piste') || e.ctrlKey || e.metaKey || e.altKey || !scene.dansKeynote()) return;
-    const sens = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
-    if (!sens) return;
-    e.preventDefault();
-    const i = scene.courante() + sens;
-    allerA(i >= scene.N ? scene.fin() : scene.arret(Math.max(0, i)));
-  });
+const scene = initScene(section);
+addEventListener('keydown', (e) => {
+  if (e.target.closest('input, button, a, canvas, video, .piste') || e.ctrlKey || e.metaKey || e.altKey || !scene.dedans()) return;
+  const sens = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+  if (!sens) return;
+  e.preventDefault();
+  const i = scene.index() + sens;
+  allerA(i >= scene.N ? scene.fin() : scene.arret(i), i >= scene.N ? 900 : 500);
 });

@@ -26,8 +26,7 @@ test('le guide cligne des yeux et ses gestes restent mesurés', () => {
   assert.ok(ferme > 10);
 });
 
-test("l'ouvrier rend un volume et ses tuiles", () => {
-  const m = fabriquer({ nom: 'terminal', tuiles: 3000 });
+test("l'ouvrier rend un volume prêt à dessiner", () => {
+  const m = fabriquer({ nom: 'terminal' });
   assert.ok(m.sommets.length && m.faces.length);
-  assert.equal(m.tuiles.length, 3000 * 4);
 });

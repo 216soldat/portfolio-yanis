@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { eparpiller, modeler, OCTETS } from '../site/src/formes3d.js';
+import { modeler, OCTETS } from '../site/src/formes3d.js';
 
 for (const nom of ['magasin', 'agence', 'talents', 'terminal', 'boitier', 'ecran', 'coche', 'robotCorps', 'robotTete', 'robotBras', 'robotPied']) {
   test(`objet 3D ${nom} : complet et bien orienté`, () => {
@@ -15,10 +15,3 @@ for (const nom of ['magasin', 'agence', 'talents', 'terminal', 'boitier', 'ecran
     }
   });
 }
-
-test('les tuiles restent sur la surface, au nombre demandé', () => {
-  const l = eparpiller(modeler('terminal'), 5000);
-  assert.equal(l.length, 5000 * OCTETS);
-  const p = new Int16Array(l.buffer);
-  for (let i = 0; i < 5000; i++) assert.ok(Math.abs(p[i * 8]) < 24000 && p[i * 8 + 3] > 0);
-});

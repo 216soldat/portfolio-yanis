@@ -64,6 +64,16 @@ function paiement(t, profil, suite = '') {
     </div>`;
 }
 
+// le film de présentation : large sur ordinateur, vertical sur téléphone
+function film(t, lang) {
+  return `<section class="film" id="film" aria-label="${esc(t.film.titre)}">
+    <div class="film-cadre">
+      <video playsinline muted preload="none" poster="/film/affiche.webp" data-large="/film/yanis.mp4" data-leger="/film/yanis-leger.mp4" data-haut="/film/yanis-vertical.mp4" data-affiche-haut="/film/affiche-verticale.webp">${lang === 'en' ? '<track kind="subtitles" srclang="en" label="English" src="/film/en.vtt" default>' : ''}</video>
+      <button class="film-son" type="button">${esc(t.film.son)}</button>
+    </div>
+  </section>`;
+}
+
 // L'interaction propre à chaque page
 const SCENES = {
   accueil: (t, lang, profil) => `
@@ -115,7 +125,10 @@ export function pageHtml(lang, page, t, profil) {
   const titre = page === 'accueil' ? t.meta.titre : `${t.nav[page]}, Yanis Bouchouka`;
   const suivante = PAGES[PAGES.indexOf(page) + 1];
   const nav = PAGES.map((pg) => `<a href="${url(lang, pg)}"${pg === page ? ' aria-current="page"' : ''}>${esc(t.nav[pg])}</a>`).join('');
-  const diapos = p.diapos.map(([h, s]) => `<div class="diapo"><h2>${esc(h)}</h2>${s ? `<p>${esc(s)}</p>` : ''}</div>`).join('\n      ');
+  // une phrase longue s'écrit plus petit ; sur l'accueil, deux phrases encadrent l'objet
+  const corps = (h) => ` style="--k:${Math.min(1, Math.sqrt(26 / h.length)).toFixed(3)}"`;
+  const phrases = (h) => { const m = page === 'accueil' && h.match(/^(.+?[.!?]) (.+)$/); return m ? `<span>${esc(m[1])}</span> <span>${esc(m[2])}</span>` : `<span>${esc(h)}</span>`; };
+  const diapos = p.diapos.map(([h, s]) => `<div class="diapo"${corps(h)}><h2>${phrases(h)}</h2>${s ? `<p>${esc(s)}</p>` : ''}</div>`).join('\n      ');
   return `<!doctype html>
 <html lang="${lang}" class="${page} debut">
 <head>
@@ -125,7 +138,7 @@ export function pageHtml(lang, page, t, profil) {
 ${apercu(t, profil, lang, url(lang, page), titre)}
 <link rel="alternate" hreflang="${autre}" href="${url(autre, page)}" vite-ignore>
 <link rel="icon" href="/favicon.svg">
-<script>document.documentElement.classList.add("gl");setTimeout(function(){if(!window.scenePrete)document.documentElement.classList.remove("gl")},8000)</script>
+<script>document.documentElement.classList.add("js");setTimeout(function(){if(!window.scenePrete)document.documentElement.classList.remove("js")},8000)</script>
 <script type="module" src="/src/main.js"></script>
 </head>
 <body>
@@ -138,11 +151,13 @@ ${apercu(t, profil, lang, url(lang, page), titre)}
 <main>
   <section class="keynote" style="--n:${p.diapos.length}"${page === 'accueil' ? ' data-objets="magasin agence talents terminal"' : ''}>
     <div class="diapos">
-      <div class="diapo"><h1>${esc(p.titre)}</h1><p>${esc(p.sous)}</p></div>
+      ${page === 'accueil' ? '<div class="scene3d" aria-hidden="true"><canvas class="objet"></canvas><i class="laser"></i></div>' : '<i class="goutte" aria-hidden="true"></i>'}
+      <div class="diapo la"${corps(p.titre)}><h1>${phrases(p.titre)}</h1><div class="sous"><p>${esc(p.sous)}</p>${page === 'accueil' ? `<a class="bouton plein voir-film" href="#film">${esc(t.film.voir)}</a>` : ''}</div></div>
       ${diapos}
     </div>
     <p class="defiler">${esc(t.meta.defiler)}<span class="touches">${esc(t.meta.defiler_touches)}</span></p>
   </section>
+  ${page === 'accueil' ? film(t, lang) : ''}
   <section class="acte">${SCENES[page](t, lang, profil)}
   </section>
   ${suivante ? `<a class="suite" href="${url(lang, suivante)}"><small>${esc(t.meta.suivant)}</small><span>${esc(t.nav[suivante])}</span></a>` : ''}

@@ -12,6 +12,7 @@ let source = null;
 let debut = 0;
 let actif = false;
 let refus = false;
+let muet = false;
 
 const position = () => (((ac.currentTime - debut) % DUREE) + DUREE) % DUREE;
 
@@ -48,7 +49,7 @@ async function lancer(depart, montee) {
     debut = ac.currentTime - depart;
   }
   gain.gain.cancelScheduledValues(ac.currentTime);
-  gain.gain.setTargetAtTime(actif ? VOLUME : 0, ac.currentTime, montee);
+  gain.gain.setTargetAtTime(actif && !muet ? VOLUME : 0, ac.currentTime, montee);
 }
 
 export function initMusique(bouton) {
@@ -86,4 +87,12 @@ export function initMusique(bouton) {
     if (document.hidden) ac.suspend();
     else if (actif) ac.resume();
   });
+}
+
+// le film a son propre son : la musique du site s'efface pendant ce temps
+export function suspendre(oui) {
+  muet = oui;
+  if (!gain) return;
+  gain.gain.cancelScheduledValues(ac.currentTime);
+  gain.gain.setTargetAtTime(actif && !muet ? VOLUME : 0, ac.currentTime, muet ? 0.15 : 1.2);
 }

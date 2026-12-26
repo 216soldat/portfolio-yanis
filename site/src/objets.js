@@ -1,7 +1,7 @@
 // Dessine les objets modelés de formes3d.js : surfaces nettes, ombres portées, reflets.
+import { leger } from './cadence.js';
 import { LUMIERE, PIVOTE } from './lumiere.js';
 
-const COTE = 1024;
 // l'ombre est calculée une seule fois par objet, depuis la lumière principale
 const OMBRE = `
 vec3 versLumiere(vec3 p) { vec3 l = normalize(vec3(-.53, .53, .66)); vec3 x = normalize(cross(vec3(0., 1., 0.), l)), y = cross(l, x); return vec3(dot(p, x), dot(p, y), dot(p, l)) / 1.75; }
@@ -42,15 +42,17 @@ ${LUMIERE}
 varying vec3 propre, k;
 varying float brille, lueur;
 uniform sampler2D ombre;
+uniform float fin;
 ${OMBRE}
 float eclaire(vec3 p, vec3 n) {
   vec3 q = versLumiere(p + n * .022) * .5 + .5;
+  if (fin < .5) { vec3 e = texture2D(ombre, q.xy).rgb; return step(floor(e.r * 255. + .5) / 256. + floor(e.g * 255. + .5) / 65536., q.z + .006); }
   float s = 0.;
-  for (float i = -1.5; i < 2.; i++) for (float j = -1.5; j < 2.; j++) {
-    vec3 e = texture2D(ombre, q.xy + vec2(i, j) * .0028).rgb;
+  for (float i = -1.; i < 2.; i++) for (float j = -1.; j < 2.; j++) {
+    vec3 e = texture2D(ombre, q.xy + vec2(i, j) * .0036).rgb;
     s += step(floor(e.r * 255. + .5) / 256. + floor(e.g * 255. + .5) / 65536., q.z + .003);
   }
-  return s / 16.;
+  return s / 9.;
 }
 void main() {
   float energie = apparait();
@@ -69,6 +71,7 @@ void main() {
 }`;
 
 export async function initObjets(gl, programme) {
+  const COTE = leger() ? 512 : 1024;
   const [net, noir] = await Promise.all([programme(gl, VS, FS), programme(gl, VS_OMBRE, FS_OMBRE)]);
   if (!net || !noir) return null;
   const faits = new Map();
@@ -128,7 +131,7 @@ export async function initObjets(gl, programme) {
     },
     dessiner(num, e) {
       const o = faits.get(num);
-      if (!o || e.vu <= 0) return;
+      if (!o) return;
       gl.enable(gl.DEPTH_TEST);
       gl.enable(gl.CULL_FACE);
       gl.cullFace(gl.BACK);
@@ -136,8 +139,8 @@ export async function initObjets(gl, programme) {
       const u = net.u;
       gl.uniform2f(u.centre, ...e.centre);
       gl.uniform3f(u.tour, ...e.tour);
-      for (const k of ['T', 'asp', 'ech', 'vu']) gl.uniform1f(u[k], e[k]);
-      gl.uniform1f(u.cube, 1);
+      for (const k of ['T', 'asp', 'ech', 'fin']) gl.uniform1f(u[k], e[k]);
+      gl.uniform2f(u.coupe, ...e.coupe);
       gl.activeTexture(gl.TEXTURE6);
       gl.bindTexture(gl.TEXTURE_2D, o.tex);
       gl.uniform1i(u.ombre, 6);

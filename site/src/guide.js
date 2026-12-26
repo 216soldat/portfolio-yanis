@@ -4,6 +4,8 @@ import { OCTETS } from './formes3d.js';
 import { demander } from './atelier.js';
 import { CORPS } from './robot.js';
 import { LUMIERE } from './lumiere.js';
+import { animer, leger } from './cadence.js';
+import { lecture } from './defile.js';
 import { battement } from './musique.js';
 
 const VS = `
@@ -116,7 +118,7 @@ export async function initGuide(el) {
   const canvas = bouton.querySelector('canvas');
   const invite = bouton.querySelector('.guide-invite');
   let ouvert = null;
-  const gl = canvas.getContext('webgl', { antialias: true, alpha: true, powerPreference: 'low-power' });
+  const gl = canvas.getContext('webgl', { antialias: !leger(), alpha: true, powerPreference: 'low-power' });
   if (!gl) { el.remove(); return; }
   const { sommets, faces } = await demander({ nom: 'robot' });
   let u = null;
@@ -147,10 +149,10 @@ export async function initGuide(el) {
   canvas.addEventListener('webglcontextrestored', () => { cote = 0; preparer(); });
 
   // ---- où il se tient ----
-  let W = 0; let H = 0; let haut = 0; let long = 0; let yActe = 0; let ySuite = 0;
+  let W = 0; let H = 0; let yActe = 0; let ySuite = 0;
+  const defile = lecture(section);
   const mesurer = () => {
     W = document.documentElement.clientWidth; H = innerHeight;
-    haut = section.offsetTop; long = section.offsetHeight;
     yActe = acte ? acte.getBoundingClientRect().top + scrollY : 1e9;
     ySuite = suite ? suite.getBoundingClientRect().top + scrollY : 1e9;
   };
@@ -161,7 +163,7 @@ export async function initGuide(el) {
   const etape = () => {
     if (scrollY + H * 0.45 > ySuite) return diapos + 1;
     if (scrollY + H * 0.5 > yActe) return diapos;
-    return min(diapos - 1, max(0, Math.round((scrollY - haut) / (H * 1.2) - 0.12)));
+    return defile.index();
   };
   function cible() {
     const etroit = W < 821;
@@ -175,8 +177,8 @@ export async function initGuide(el) {
     }
     if (!enGrand) return coin;
     const grand = etroit ? { x: W / 2, y: H * 0.35, h: min(H * 0.46, W * 0.98) } : { x: W / 2, y: H * 0.51, h: min(H * 0.72, W * 0.44) };
-    const t = doux(0.06, 0.55, (scrollY - haut) / (H * 1.2));
-    return { x: grand.x + (coin.x - grand.x) * t, y: grand.y + (coin.y - grand.y) * t, h: grand.h + (coin.h - grand.h) * t };
+    // il va d'une place à l'autre de lui-même, sans suivre la molette
+    return defile.index() === 0 && defile.visible() ? grand : coin;
   }
 
   let pointeur = null;
@@ -227,19 +229,17 @@ export async function initGuide(el) {
   let cote = 0;
   let vue = -1;
   let attente = 0;
-  let avant = performance.now();
-  const ne = avant / 1000;
+  const ne = performance.now() / 1000;
   const poses = CORPS.map((c) => c[1]);
 
-  function image(t) {
-    requestAnimationFrame(image);
-    if (document.hidden || t - avant < 15.5) return;
-    const dt = min(0.1, (t - avant) / 1000);
-    avant = t;
+  let tic = 0;
+  function image(t, dt) {
+    // sur une machine modeste : une image sur trois au repos, aucune pendant qu'un objet change
+    if (leger() && marche < 0.05 && (section.classList.contains('scanne') || tic++ % 3)) return;
     const s = t / 1000;
     if (!u) return;
     const c = cible();
-    const v = 1 - exp(-dt * 9);
+    const v = 1 - exp(-dt * 6);
     const x0 = P.x;
     for (const k of ['x', 'y', 'h']) P[k] += (c[k] - P[k]) * v;
     vit += ((P.x - x0) / dt / P.h - vit) * (1 - exp(-dt * 10));
@@ -256,7 +256,8 @@ export async function initGuide(el) {
         attente = 0;
         const petit = W < 821;
         faire(e === 0 || e === diapos + 1 ? 'salut' : e >= diapos && !petit ? 'montre' : e % 2 ? 'montre' : 'saute', e === 0 ? 2.6 : e % 2 || e >= diapos ? 2.2 : 1.1, s);
-        if (!ouvert?.cadre()) dire(mots[e]);
+        // sur téléphone, sa bulle couvrirait le texte de l'accueil
+        if (!ouvert?.cadre() && !(petit && enGrand && e > 0 && e < diapos)) dire(mots[e]);
       }
     } else attente = 0;
     if (s > prochain && marche < 0.05) faire(['salut', 'saute', 'montre'][Math.floor(Math.random() * 3)], 1.6, s);
@@ -272,8 +273,8 @@ export async function initGuide(el) {
     const p = poser(s, { geste, marche, sens, cap, rythme: battement() });
     if (s < parle && p.mine[2] < 0.5) p.mine[3] = sin(s * 17) > 0 ? 1 : 0;
     // la définition suit la taille affichée, par paliers
-    const but = min(1100, Math.round((P.h * 1.16 * min(devicePixelRatio || 1, 2)) / 64 + 0.5) * 64);
-    if (but > cote || but < cote * 0.6) { cote = but; canvas.width = canvas.height = but; gl.viewport(0, 0, but, but); }
+    const but = min(1000, Math.round((c.h * 1.16 * min(devicePixelRatio || 1, leger() ? 0.75 : 2)) / 64 + 0.5) * 64);
+    if (but > cote || (but < cote && abs(P.h - c.h) < 2)) { cote = but; canvas.width = canvas.height = but; gl.viewport(0, 0, but, but); }
     matrice(m1, [0, p.y, 0], ...p.corps, 1 + (1 - p.ecrase) * 0.5, p.ecrase);
     const angles = [null, p.tete, p.brasG, p.brasD, null, null];
     for (let i = 0; i < 6; i++) {
@@ -307,5 +308,5 @@ export async function initGuide(el) {
       ? `translate(${(P.x + P.h * 0.23).toFixed(1)}px, ${(P.y - P.h * 0.50).toFixed(1)}px)`
       : `translate(${(W - (W < 821 ? 10 : 24)).toFixed(1)}px, ${(P.y - P.h * 0.56).toFixed(1)}px) translate(-100%, -100%)`;
   }
-  requestAnimationFrame(image);
+  animer(image);
 }
