@@ -46,3 +46,7 @@ test('no invented figures: only allowed numbers appear in copy', () => {
   const allowed = new Set([0, 1, 2, 3, 4, 5, 6, 7, 30, 69, 1080, 2023, 2026, 2027]); // chiffres validés (CV)
   for (const n of nums) assert.ok(allowed.has(n), `chiffre non validé : ${n}`);
 });
+
+test('le portfolio ne vise aucune entreprise en particulier', () => {
+  assert.doesNotMatch(JSON.stringify([fr, en]), /revolut|acquiring/i);
+});

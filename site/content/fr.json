@@ -1,7 +1,7 @@
 {
   "meta": {
     "titre": "Yanis Bouchouka, commercial",
-    "description": "Portfolio de Yanis Bouchouka : le magasin, une agence montée en un mois, des signatures. Candidature Acquiring Sales Executive, marché français.",
+    "description": "Portfolio de Yanis Bouchouka : le magasin, une agence montée en un mois, des signatures. Commercial et fondateur d'agence, à Lyon.",
     "langue_autre": "EN",
     "langue_autre_label": "English version",
     "defiler": "Faites défiler",
@@ -42,7 +42,7 @@
       "Une caisse juste le soir",
       "Quelqu'un qui rappelle"
     ],
-    "caisse_total": "Ce qu'un commerçant achète vraiment",
+    "caisse_total": "Ce qu'un client achète vraiment",
     "caisse_vide": "Le ticket attend son premier article.",
     "caisse_fin": "Tout est scanné. Il reste à encaisser.",
     "jours_titre": "Montez l'agence vous-même.",
@@ -77,7 +77,7 @@
   "pages": {
     "accueil": {
       "titre": "Je connais le comptoir. Des deux côtés.",
-      "sous": "Yanis Bouchouka, candidat Acquiring Sales Executive, marché français",
+      "sous": "Yanis Bouchouka, commercial et fondateur d'agence",
       "diapos": [
         [
           "D'abord, le magasin.",
@@ -92,25 +92,25 @@
           "Prospecter, présenter, négocier, conclure."
         ],
         [
-          "Maintenant, les commerçants français.",
-          "Avec Revolut."
+          "La prochaine vente, avec vous.",
+          "Un produit à vendre, une équipe à renforcer, un projet à lancer."
         ]
       ]
     },
     "terrain": {
-      "titre": "J'ai tenu la caisse avant de la vendre.",
+      "titre": "J'ai tenu la caisse avant de vendre.",
       "sous": "Le commerce, vu depuis le magasin",
       "diapos": [
         [
           "Brico Dépôt. Action. Super U.",
-          "J'y ai travaillé avant de vendre quoi que ce soit."
+          "C'est là que j'ai appris le contact client."
         ],
         [
           "Chaque jour, la caisse doit être juste.",
           "Chez Car's Wash 69, chef d'équipe : encaissements et clôture quotidienne."
         ],
         [
-          "Je ne parlerai pas du terminal. Je parlerai de la file d'attente.",
+          "J'ai appris à vendre en regardant les gens acheter.",
           ""
         ]
       ]
@@ -128,7 +128,7 @@
           "Une offre, des contrats, des outils et les premiers talents."
         ],
         [
-          "Un marché s'ouvre à cette vitesse.",
+          "Un projet se lance à cette vitesse.",
           ""
         ]
       ]
@@ -175,17 +175,17 @@
       "diapos": [
         [
           "Français. Arabe. Anglais.",
-          "Trois langues pour convaincre un commerçant."
+          "Trois langues pour se comprendre."
         ]
       ],
       "ticket": [
         [
-          "Poste visé",
-          "Acquiring Sales Executive"
+          "Métier",
+          "Commercial B2B"
         ],
         [
-          "Marché",
-          "France"
+          "Aussi",
+          "Fondateur d'agence"
         ],
         [
           "Langues",

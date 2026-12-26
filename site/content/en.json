@@ -1,7 +1,7 @@
 {
   "meta": {
     "titre": "Yanis Bouchouka, sales",
-    "description": "Yanis Bouchouka's portfolio: the shop floor, an agency built in one month, deals closed. Application for Acquiring Sales Executive, French market.",
+    "description": "Yanis Bouchouka's portfolio: the shop floor, an agency built in one month, deals closed. Salesperson and agency founder, based in Lyon.",
     "langue_autre": "FR",
     "langue_autre_label": "Version française",
     "defiler": "Scroll",
@@ -42,7 +42,7 @@
       "A till that balances",
       "Someone who calls back"
     ],
-    "caisse_total": "What a merchant really buys",
+    "caisse_total": "What a customer really buys",
     "caisse_vide": "The receipt is waiting for its first item.",
     "caisse_fin": "All scanned. Now take the payment.",
     "jours_titre": "Build the agency yourself.",
@@ -77,7 +77,7 @@
   "pages": {
     "accueil": {
       "titre": "I know the counter. From both sides.",
-      "sous": "Yanis Bouchouka, applying for Acquiring Sales Executive, French market",
+      "sous": "Yanis Bouchouka, salesperson and agency founder",
       "diapos": [
         [
           "First, the shop floor.",
@@ -92,25 +92,25 @@
           "Prospect, pitch, negotiate, close."
         ],
         [
-          "Now, French merchants.",
-          "With Revolut."
+          "The next sale, with you.",
+          "A product to sell, a team to join, a project to launch."
         ]
       ]
     },
     "terrain": {
-      "titre": "I ran the till before selling it.",
+      "titre": "I ran the till before I sold anything.",
       "sous": "Retail, seen from the shop floor",
       "diapos": [
         [
           "Brico Dépôt. Action. Super U.",
-          "I worked there before I sold anything."
+          "That's where I learned to deal with customers."
         ],
         [
           "Every day, the till has to balance.",
           "Team lead at Car's Wash 69: customer payments and daily cash reconciliation."
         ],
         [
-          "I won't talk about the terminal. I'll talk about the queue.",
+          "I learned to sell by watching people buy.",
           ""
         ]
       ]
@@ -128,7 +128,7 @@
           "An offer, contracts, tools and the first talents."
         ],
         [
-          "Markets open at that speed.",
+          "Projects launch at that speed.",
           ""
         ]
       ]
@@ -175,17 +175,17 @@
       "diapos": [
         [
           "French. Arabic. English.",
-          "Three languages to win a merchant over."
+          "Three languages to understand each other."
         ]
       ],
       "ticket": [
         [
-          "Target role",
-          "Acquiring Sales Executive"
+          "Role",
+          "B2B sales"
         ],
         [
-          "Market",
-          "France"
+          "Also",
+          "Agency founder"
         ],
         [
           "Languages",
