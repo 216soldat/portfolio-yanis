@@ -1,9 +1,8 @@
 // La musique du site : jamais sans un clic, elle continue d'une page à l'autre.
-// Le morceau est composé par scripts/musique/composer.py : 118 battements par minute, 32 mesures.
+// Le morceau est composé par scripts/musique/composer.py (piano) : 76 battements par minute, 16 mesures.
 const MARGE = 0.2;                    // le fichier déborde un peu de chaque côté de la boucle
-const BATTEMENT = 60 / 118;
-const DUREE = 32 * 4 * BATTEMENT;
-const ENTREE = 16 * BATTEMENT;        // on commence quand le rythme arrive
+const BATTEMENT = 60 / 76;
+const DUREE = 16 * 4 * BATTEMENT;
 const VOLUME = 0.42;
 
 let ac = null;
@@ -14,17 +13,17 @@ let actif = false;
 
 const position = () => (((ac.currentTime - debut) % DUREE) + DUREE) % DUREE;
 
-// 1 pile sur le temps, puis redescend : la tête s'en sert pour marquer le rythme
+// va et vient de 0 à 1 sur deux temps : la tête se balance doucement avec le piano
 export function battement() {
   if (!actif || !source || ac.state !== 'running') return 0;
-  return Math.exp((-(position() % BATTEMENT) / BATTEMENT) * 4);
+  return (1 - Math.cos((position() / BATTEMENT) * Math.PI)) / 2;
 }
 
 async function lancer(depart) {
   ac ??= new (window.AudioContext || window.webkitAudioContext)();
   ac.resume();
   if (!source) {
-    const r = await fetch('/musique/yanis.mp3');
+    const r = await fetch('/musique/piano.mp3');
     if (!r.ok) throw new Error('musique');
     const son = await ac.decodeAudioData(await r.arrayBuffer());
     if (source) return;
@@ -47,7 +46,7 @@ async function lancer(depart) {
 export function initMusique(bouton) {
   if (!bouton || !(window.AudioContext || window.webkitAudioContext)) { bouton?.remove(); return; }
   const lire = () => { try { return JSON.parse(sessionStorage.getItem('musique')); } catch { return null; } };
-  const garder = () => { try { sessionStorage.setItem('musique', JSON.stringify({ actif, ou: source ? position() : ENTREE })); } catch { /* navigation privée */ } };
+  const garder = () => { try { sessionStorage.setItem('musique', JSON.stringify({ actif, ou: source ? position() : 0 })); } catch { /* navigation privée */ } };
   const regler = (oui, depart) => {
     actif = oui;
     bouton.setAttribute('aria-pressed', oui);
@@ -58,7 +57,7 @@ export function initMusique(bouton) {
       setTimeout(() => { if (!actif) ac.suspend(); }, 600);
     }
   };
-  bouton.addEventListener('click', () => { regler(!actif, ENTREE); garder(); });
+  bouton.addEventListener('click', () => { regler(!actif, 0); garder(); });
 
   const avant = lire();
   if (avant?.actif) {

@@ -386,7 +386,7 @@ export async function initTuiles(gl, programme, noms) {
       const u = prog.u;
       gl.uniform2f(u.centre, 0, cy + decale * 2);
       gl.uniform2fv(u.souris, souris);
-      gl.uniform3f(u.tour, tour[0], tour[1] + (m?.hoche || 0) + (k === 0 ? battement() * 0.035 : 0), m?.penche || 0);
+      gl.uniform3f(u.tour, tour[0], tour[1] + (m?.hoche || 0) + (k === 0 ? battement() * 0.03 : 0), m?.penche || 0);
       if (m) { gl.uniform4fv(u.mine, m.mine); gl.uniform2fv(u.regard, m.regard); gl.uniform1f(u.sourcils, m.sourcils); }
       gl.uniform1f(u.visage, m && k === 0 ? 1 : 0);
       gl.uniform1f(u.f, Math.min(1, Math.max(0, (f - 0.12) / 0.76)));
