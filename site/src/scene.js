@@ -272,12 +272,17 @@ export async function initScene(section) {
     dernier = performance.now();
   }, { passive: true });
 
+  addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('a, button')) tuiles?.toucher([(e.clientX * 2 - W) / H, (H - e.clientY * 2) / H]);
+  }, { passive: true });
+
   const M = [0.7, 0.3];
   const G = [0.9, 0.1];
   let r = 0;
   let avant = performance.now();
   let lent = 0;
   let saute = 0;
+  let loupe = 1;
 
   function image(t) {
     requestAnimationFrame(image);
@@ -311,7 +316,9 @@ export async function initScene(section) {
     G[0] += (M[0] + Math.cos(s0 * 0.9) * 0.42 - G[0]) * g;
     G[1] += (M[1] + Math.sin(s0 * 1.1) * 0.36 - G[1]) * g;
 
-    const repos = (tuiles ? (asp < 0.95 ? 0.11 : 0.17) : asp < 0.8 ? 0.2 : 0.3) * doux(0, 0.2, k === 0 ? 1 : f) * (1 - doux(0.05, 0.5, decale));
+    // sur le visage, la lentille s'efface pour laisser voir le sourire
+    loupe += ((tuiles?.proche() ? 0.45 : 1) - loupe) * (1 - Math.exp(-dt * 6));
+    const repos = (tuiles ? (asp < 0.95 ? 0.11 : 0.17) : asp < 0.8 ? 0.2 : 0.3) * doux(0, 0.2, k === 0 ? 1 : f) * (1 - doux(0.05, 0.5, decale)) * loupe;
     const tout = 2 * Math.hypot(asp, 1) + 0.4;
     r = repos + (tout - repos) * croit ** 1.7;
 

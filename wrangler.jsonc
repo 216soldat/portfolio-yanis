@@ -3,5 +3,5 @@
   "name": "portfolio-yanis",
   "compatibility_date": "2026-12-17",
   // site statique : Cloudflare publie le dossier construit par « npm run build »
-  "assets": { "directory": "./dist" }
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
 }

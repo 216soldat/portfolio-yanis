@@ -22,6 +22,17 @@ export const url = (lang, page) => `/${lang}/${page === 'accueil' ? '' : page + 
 
 const PROJETS = ['carthago', 'expertises', 'film', 'film-vertical', 'metisse'];
 
+// aperçu affiché quand le lien est envoyé (WhatsApp, LinkedIn, mail) ; l'adresse vient de profil.json
+const apercu = (t, profil, lang, chemin, titre) => `<meta name="description" content="${esc(t.meta.description)}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(titre)}">
+<meta property="og:description" content="${esc(t.meta.description)}">
+<meta property="og:url" content="${esc(profil.site + chemin)}">
+<meta property="og:image" content="${esc(profil.site)}/img/partage-${lang}.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">`;
+
 function liens(t, lang, profil) {
   const cv = profil[`cv_${lang}`];
   return `<div class="actions">
@@ -96,6 +107,7 @@ const SCENES = {
 export function pageHtml(lang, page, t, profil) {
   const autre = lang === 'fr' ? 'en' : 'fr';
   const p = t.pages[page];
+  const titre = page === 'accueil' ? t.meta.titre : `${t.nav[page]}, Yanis Bouchouka`;
   const suivante = PAGES[PAGES.indexOf(page) + 1];
   const nav = PAGES.map((pg) => `<a href="${url(lang, pg)}"${pg === page ? ' aria-current="page"' : ''}>${esc(t.nav[pg])}</a>`).join('');
   const diapos = p.diapos.map(([h, s]) => `<div class="diapo"><h2>${esc(h)}</h2>${s ? `<p>${esc(s)}</p>` : ''}</div>`).join('\n      ');
@@ -104,8 +116,8 @@ export function pageHtml(lang, page, t, profil) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(page === 'accueil' ? t.meta.titre : `${t.nav[page]}, Yanis Bouchouka`)}</title>
-<meta name="description" content="${esc(t.meta.description)}">
+<title>${esc(titre)}</title>
+${apercu(t, profil, lang, url(lang, page), titre)}
 <link rel="alternate" hreflang="${autre}" href="${url(autre, page)}" vite-ignore>
 <link rel="icon" href="/favicon.svg">
 <script type="module" src="/src/main.js"></script>
@@ -133,9 +145,11 @@ export function pageHtml(lang, page, t, profil) {
 `;
 }
 
-function racine() {
+function racine(profil) {
+  const t = lire('fr.json');
   return `<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Yanis</title>
+<html lang="fr"><head><meta charset="utf-8"><title>${esc(t.meta.titre)}</title>
+${apercu(t, profil, 'fr', '/', t.meta.titre)}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="alternate" hreflang="fr" href="/fr/" vite-ignore><link rel="alternate" hreflang="en" href="/en/" vite-ignore>
 <script>var l=localStorage.getItem('langue')||((navigator.language||'fr').toLowerCase().startsWith('fr')?'fr':'en');location.replace(l==='en'?'/en/':'/fr/')</script>
@@ -158,7 +172,7 @@ export function buildPages(outDir = join(ROOT, 'site')) {
       ecrits.push(join(dir, 'index.html'));
     }
   }
-  writeFileSync(join(outDir, 'index.html'), racine());
+  writeFileSync(join(outDir, 'index.html'), racine(profil));
   ecrits.push(join(outDir, 'index.html'));
   return ecrits;
 }

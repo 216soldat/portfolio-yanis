@@ -6,14 +6,84 @@ attribute vec4 a, b;      // x, y, z, taille
 attribute vec3 ca, cb;    // couleur
 attribute vec3 na, nb;    // orientation de la surface
 attribute vec4 h;         // hasard
-uniform vec2 centre, souris, tour;
-uniform float f, T, asp, ech, H, entree, actif;
+attribute float r;        // rôle : 0 fixe, 1 visage, 2 intérieur de la bouche
+uniform vec2 centre, souris, regard;
+uniform vec3 tour;
+uniform vec4 mine;        // sourire, bouche ouverte, paupière gauche, paupière droite
+uniform float sourcils;
+uniform float f, T, asp, ech, H, entree, actif, visage;
 varying vec3 c;
 varying float ang, lib;
 vec3 pivote(vec3 v) {
   float cy = cos(tour.x), sy = sin(tour.x), cx = cos(tour.y), sx = sin(tour.y);
   v = vec3(v.x * cy + v.z * sy, v.y, v.z * cy - v.x * sy);
-  return vec3(v.x, v.y * cx - v.z * sx, v.z * cx + v.y * sx);
+  v = vec3(v.x, v.y * cx - v.z * sx, v.z * cx + v.y * sx);
+  float cz = cos(tour.z), sz = sin(tour.z);
+  return vec3(v.x * cz - (v.y + .5) * sz, (v.y + .5) * cz + v.x * sz - .5, v.z);
+}
+// les muscles du visage : déplace la tuile, corrige sa couleur, renvoie son étirement
+float expression(inout vec3 p, inout vec3 k) {
+  float s = mine.x, o = mine.y;
+  vec3 q = p;
+  float cote = p.x < -.0145 ? -1. : 1.;
+  float u = (p.x + .0145) / .169, y = p.y + .175;
+  float u2 = min(u * u, 1.6);
+  // le sourire tire les coins vers l'extérieur et vers le haut
+  float zone = exp(-pow(abs(u) / 1.65, 4.) - y * y / .0121);
+  q.x += s * zone * .040 * u;
+  // et les lèvres s'affinent en s'étirant
+  if (r < 1.5) q.y -= s * .16 * y * max(1. - u * u, 0.) * exp(-y * y / .012);
+  q.y += s * zone * (.056 * u2 - .012);
+  q.z -= s * zone * .016 * u2;
+  // les pommettes montent
+  vec2 j = vec2(abs(p.x + .005) - .265, p.y - .055);
+  float joue = exp(-dot(j, j) / .011);
+  q.y += s * joue * .020;
+  q.z += s * joue * .030;
+  k *= 1. + s * joue * .07;
+  // le pli du sourire, de l'aile du nez au coin des lèvres
+  vec2 pli = vec2(abs(p.x + .0145) - mix(.225, .150, smoothstep(-.17, .0, p.y)), p.y + .075);
+  k *= 1. - s * .17 * exp(-pli.x * pli.x / .00022 - pli.y * pli.y / .0042) * step(r, 1.5);
+  if (r > 1.5) k = mix(k, vec3(.55, .30, .28), smoothstep(.74, .94, abs(u)));
+  // les lèvres s'écartent, la mâchoire suit
+  float arc = max(1. - u * u, 0.);
+  if (r < 1.5) {
+    if (y > 0.) q.y += o * .017 * sqrt(arc) * exp(-y * y / .006);
+    else {
+      float large = exp(-pow(abs(u) / 1.7, 4.));
+      q.y -= o * .046 * mix(sqrt(arc), large, smoothstep(.0, .13, -y)) * (1. - smoothstep(.16, .44, -y));
+    }
+  }
+  // sourcils
+  vec2 b = vec2((abs(p.x) - .24) / .19, (p.y - .40) / .062);
+  q.y += sourcils * .030 * exp(-dot(b * b, b * b));
+
+  // yeux : le blanc, l'iris qui suit le regard, la paupière qui descend
+  float g = p.x < 0. ? -.2218 : .2304;
+  float v = (p.x - g) / .097;
+  if (abs(v) < 1. && abs(p.y - .283) < .036 && r > .5 && r < 1.5) {
+    float a = 1. - v * v;
+    float haut = .2785 + .0265 * pow(a, .75), bas = .2775 - .0175 * a + s * .0085 * a;
+    float f = p.x < 0. ? mine.z : mine.w;
+    float bord = mix(haut, bas + .002, f);
+    vec3 peau = vec3(.80, .625, .555);
+    if (p.y < haut && p.y > bas) {
+      vec2 d = vec2(p.x - g, p.y - .2845) - regard * vec2(.026, .007);
+      float l = length(d);
+      vec3 oeil = vec3(.93, .90, .88) * (1. - .30 * v * v) * (1. - .30 * smoothstep(.012, .0, haut - p.y));
+      vec3 iris = mix(vec3(.40, .23, .14), vec3(.20, .11, .075), smoothstep(.012, .024, l));
+      oeil = mix(iris, oeil, smoothstep(.0225, .0265, l));
+      oeil = mix(vec3(.05, .035, .035), oeil, smoothstep(.0085, .0115, l));
+      oeil = mix(vec3(1.), oeil, smoothstep(.0035, .0060, length(d - vec2(.008, .008))));
+      k = oeil;
+    }
+    if (p.y > bord && p.y < haut + .009) k = mix(k, peau * (.93 + .10 * a), smoothstep(.0, .25, f));
+    if (p.y <= bas && p.y > .2775 - .0175 * a - .003) k = peau * .9;
+    float cil = 1. - smoothstep(.0025, .0065, abs(p.y - bord - .002));
+    k = mix(k, vec3(.12, .08, .075), cil * .85);
+  }
+  p = q;
+  return 1. + .30 * clamp(s + o, 0., 1.) * exp(-pow(abs(u) / 1.9, 4.) - y * y / .03) + .6 * sourcils * exp(-dot(b, b) * .28);
 }
 void main() {
   float e = clamp(f * 1.7 - h.x * .7, 0., 1.);
@@ -22,14 +92,20 @@ void main() {
   float i = clamp(entree * 1.6 - h.y * .6, 0., 1.);
   i = 1. - pow(1. - i, 4.);
   vec3 dir = vec3(cos(h.z * 6.283), sin(h.z * 6.283), h.x * 2. - 1.);
-  vec3 o = mix(a.xyz, b.xyz, e) + dir * vol * (.12 + .55 * h.w) + vec3(-dir.y, dir.x, 0.) * vol * .2;
+  vec3 pa = a.xyz, ka = ca;
+  float etire = 1.;
+  if (visage > .5 && r > .5) etire = expression(pa, ka);
+  if (r > 1.5) etire *= smoothstep(.02, .12, mine.y);
+  vec3 o = mix(pa, b.xyz, e) + dir * vol * (.12 + .55 * h.w) + vec3(-dir.y, dir.x, 0.) * vol * .2;
   o = mix(dir * (1.1 + h.w) + o * .3, o, i);
   o = pivote(o);
   o.xy *= 1. / (1. - o.z * .16);
   vec2 p = o.xy * ech + centre;
   p.y += sin(T * .9) * .006;
+  float lib0 = max(vol, 1. - i);
   vec2 d = p - souris;
   float q = exp(-dot(d, d) / .026) * actif;
+  q *= 1. - visage * step(.5, r) * (1. - lib0);
   p += dir.xy * q * (.02 + .12 * h.w) + d * q * .3;
   o.z += q * .3;
   lib = clamp(max(max(vol, q), 1. - i), 0., 1.);
@@ -38,10 +114,10 @@ void main() {
   // lumière principale à gauche, contre-jour froid à droite
   float l = .84 + .24 * max(dot(n, vec3(-.42, .5, .76)), 0.);
   float bord = pow(clamp(1. - n.z, 0., 1.), 2.5) * max(n.x, 0.);
-  c = mix(ca, cb, e) * l + vec3(.22, .36, .7) * bord * .22;
+  c = mix(ka, cb, e) * l + vec3(.22, .36, .7) * bord * .22;
   float vue = smoothstep(-.12, .02, n.z);
   gl_Position = vec4(p.x / asp, p.y, clamp(-o.z * .3, -.95, .95), 1.);
-  gl_PointSize = mix(a.w, b.w, e) * ech * H * .5 * mix(2.1, 1.05 + .5 * h.w, lib) * max(vue, lib);
+  gl_PointSize = mix(a.w * etire, b.w, e) * ech * H * .5 * mix(2.1, 1.05 + .5 * h.w, lib) * max(vue, lib);
 }`;
 
 const FS = `
@@ -154,21 +230,77 @@ function objet(nom, max) {
 }
 
 // tête en volume, reconstruite depuis trois selfies :
-// 12 octets par tuile, position (3 x int16), orientation (3 x int8), couleur (3 x uint8)
-const TAILLE = 0.0100;
+// 14 octets par tuile, position (3 x int16), orientation (3 x int8), couleur (3 x uint8),
+// rôle (uint8, voir l'attribut r) et côté en dix-millièmes (uint8)
 const ZOOM = 1.02;
 async function tete() {
   const r = await fetch('/models/tete.bin');
   if (!r.ok) throw new Error('tete.bin');
   const v = new DataView(await r.arrayBuffer());
   const l = [];
-  for (let i = 0; i + 12 <= v.byteLength; i += 12) {
+  for (let i = 0; i + 14 <= v.byteLength; i += 14) {
     const p = [0, 2, 4].map((k) => (v.getInt16(i + k, true) / 20000) * ZOOM);
     const n = [6, 7, 8].map((k) => v.getInt8(i + k) / 127);
     const c = [9, 10, 11].map((k) => v.getUint8(i + k) / 255);
-    l.push([p[0], p[1] + 0.02, p[2], TAILLE * ZOOM, ...c, ...n]);
+    l.push([p[0], p[1] + 0.02, p[2], (v.getUint8(i + 13) / 1e4) * ZOOM, ...c, ...n, v.getUint8(i + 12)]);
   }
   return l;
+}
+
+// l'humeur de la tête : un grand sourire à l'arrivée, puis elle vit toute seule
+export function creerHumeur(hasard = Math.random) {
+  const mine = [0.25, 0, 0, 0];
+  const regard = [0, 0];
+  let sourcils = 0;
+  let clin = 3.2; // prochain battement de paupières
+  let scene = { nom: 'salut', debut: 1.9, duree: 2.8 };
+  let suivante = 9;
+  let rang = 0;
+  let s = 0;
+  const cloche = (x) => (x <= 0 || x >= 1 ? 0 : Math.min(1, Math.min(x, 1 - x) * 4.5));
+  const doux = (x) => x * x * (3 - 2 * x);
+  return {
+    toucher() {
+      scene = { nom: rang++ % 2 ? 'clin' : 'rire', debut: s, duree: rang % 2 ? 1.9 : 1.6 };
+      suivante = s + 7;
+    },
+    avance({ s: maintenant, dt, cap, proche }) {
+      s = maintenant;
+      if (s > suivante) {
+        scene = { nom: ['clin', 'salut', 'curieux'][Math.floor(hasard() * 3)], debut: s, duree: 2.2 };
+        suivante = s + 7 + hasard() * 5;
+      }
+      const x = (s - scene.debut) / scene.duree;
+      const e = doux(cloche(x));
+      const nom = scene.nom;
+      const but = [
+        Math.max(0.8 + 0.1 * Math.sin(s * 0.7), proche ? 1 : 0, e * (nom === 'curieux' ? 0.5 : 1)),
+        Math.max(proche ? 0.7 : 0.3 + 0.08 * Math.sin(s * 0.7 + 1), e * { salut: 0.85, rire: 1, clin: 0.35, curieux: 0 }[nom]),
+      ];
+      if (nom === 'rire') but[1] *= 0.8 + 0.2 * Math.sin(s * 17);
+      const v = 1 - Math.exp(-dt * 9);
+      mine[0] += (but[0] - mine[0]) * v;
+      mine[1] += (but[1] - mine[1]) * v;
+      // battement : fermeture vive, ouverture plus lente
+      if (s > clin + 0.24) { clin = s + (hasard() < 0.18 ? 0.12 : 2 + hasard() * 3); }
+      const c = s - clin;
+      const bat = c < 0 ? 0 : c < 0.08 ? c / 0.08 : Math.max(0, 1 - (c - 0.08) / 0.16);
+      const oeil = nom === 'clin' ? doux(Math.min(1, cloche(x) * 1.4)) : 0;
+      const plisse = nom === 'rire' ? e * 0.14 : mine[1] * 0.04;
+      mine[2] = Math.max(bat, plisse);
+      mine[3] = Math.max(bat, plisse, oeil);
+      const leve = Math.max(e * { salut: 1, rire: 0.6, clin: 0.35, curieux: 1 }[nom], proche ? 0.5 : 0);
+      sourcils += (leve - sourcils) * v;
+      const w = 1 - Math.exp(-dt * 12);
+      regard[0] += (Math.max(-1, Math.min(1, cap[0] * 2.1)) - regard[0]) * w;
+      regard[1] += (Math.max(-1, Math.min(1, -cap[1] * 4)) - regard[1]) * w;
+      return {
+        mine, regard, sourcils,
+        penche: Math.sin(s * 0.63) * 0.018 + e * { salut: 0.05, rire: -0.03, clin: -0.07, curieux: 0.08 }[nom],
+        hoche: nom === 'rire' ? Math.sin(s * 17) * 0.022 * e : nom === 'salut' ? Math.sin(x * 9.4) * 0.05 * e : 0,
+      };
+    },
+  };
 }
 
 const CHAMPS = [['a', 'b', 0, 4], ['ca', 'cb', 4, 3], ['na', 'nb', 7, 3]];
@@ -198,10 +330,13 @@ export async function initTuiles(gl, programme, noms) {
       return b;
     });
   });
+  const roles = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, roles);
+  gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from(premiere, (t) => t[10] || 0), gl.STATIC_DRAW);
   const hasard = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, hasard);
   gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from({ length: N * 4 }, Math.random), gl.STATIC_DRAW);
-  const lieu = Object.fromEntries(['a', 'b', 'ca', 'cb', 'na', 'nb', 'h'].map((k) => [k, gl.getAttribLocation(prog.p, k)]));
+  const lieu = Object.fromEntries(['a', 'b', 'ca', 'cb', 'na', 'nb', 'h', 'r'].map((k) => [k, gl.getAttribLocation(prog.p, k)]));
   const lier = (k, buf, n) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.enableVertexAttribArray(lieu[k]);
@@ -210,7 +345,17 @@ export async function initTuiles(gl, programme, noms) {
   let depart = 0;
   let actif = 0;
   const tour = [0, 0];
+  const humeur = noms[0] === 'tete' ? creerHumeur() : null;
+  let place = null;
+  let proche = false;
   return {
+    proche: () => proche,
+    // un clic sur la tête la fait rire ou cligner de l'œil
+    toucher([x, y]) {
+      if (!humeur || !place || Math.hypot(x, (y - place.cy) * 0.8) > place.ech * 0.75) return false;
+      humeur.toucher();
+      return true;
+    },
     dessiner({ k, f, s0, asp, decale, w, h, souris, vise, dt }) {
       depart ||= s0;
       const entree = Math.min(1, (s0 - depart) / 2.4);
@@ -221,6 +366,11 @@ export async function initTuiles(gl, programme, noms) {
       const cap = vise ? [Math.max(-1, Math.min(1, vise[0] / asp)) * 0.46, (cy - vise[1]) * 0.2] : [Math.sin(s0 * 0.55) * 0.42, Math.sin(s0 * 0.8) * 0.05];
       tour[0] += (cap[0] - tour[0]) * Math.min(1, dt * 3.5);
       tour[1] += (cap[1] - tour[1]) * Math.min(1, dt * 3.5);
+      const ech = etroit ? Math.min(0.42, asp * 0.88) : Math.min(0.74, asp * 0.42);
+      place = k === 0 && f < 0.2 && decale < 0.3 ? { cy, ech } : null;
+      proche = !!(place && vise && Math.hypot(vise[0], vise[1] - cy) < ech * 0.7);
+      const m = humeur?.avance({ s: s0 - depart, dt, cap, proche });
+      
       const A = formes[Math.min(formes.length - 1, k)];
       const B = formes[Math.min(formes.length - 1, k + 1)];
       gl.clearColor(0, 0, 0, 0);
@@ -230,14 +380,17 @@ export async function initTuiles(gl, programme, noms) {
       gl.useProgram(prog.p);
       CHAMPS.forEach(([x, y, , n], i) => { lier(x, A[i], n); lier(y, B[i], n); });
       lier('h', hasard, 4);
+      lier('r', roles, 1);
       const u = prog.u;
       gl.uniform2f(u.centre, 0, cy + decale * 2);
       gl.uniform2fv(u.souris, souris);
-      gl.uniform2fv(u.tour, tour);
+      gl.uniform3f(u.tour, tour[0], tour[1] + (m?.hoche || 0), m?.penche || 0);
+      if (m) { gl.uniform4fv(u.mine, m.mine); gl.uniform2fv(u.regard, m.regard); gl.uniform1f(u.sourcils, m.sourcils); }
+      gl.uniform1f(u.visage, m && k === 0 ? 1 : 0);
       gl.uniform1f(u.f, Math.min(1, Math.max(0, (f - 0.12) / 0.76)));
       gl.uniform1f(u.T, s0);
       gl.uniform1f(u.asp, asp);
-      gl.uniform1f(u.ech, etroit ? Math.min(0.42, asp * 0.88) : Math.min(0.74, asp * 0.42));
+      gl.uniform1f(u.ech, ech);
       gl.uniform1f(u.H, h);
       gl.uniform1f(u.entree, entree);
       gl.uniform1f(u.actif, actif);
