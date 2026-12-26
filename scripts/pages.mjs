@@ -20,7 +20,7 @@ export function keysOf(obj, prefix = '') {
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const url = (lang, page) => `/${lang}/${page === 'accueil' ? '' : page + '/'}`;
 
-const PROJETS = ['carthago', 'expertises', 'film', 'film-vertical', 'metisse'];
+const PROJETS = ['carthago', 'expertises', 'film', 'film-vertical'];
 
 // aperçu affiché quand le lien est envoyé (WhatsApp, LinkedIn, mail) ; l'adresse vient de profil.json
 const apercu = (t, profil, lang, chemin, titre) => `<meta name="description" content="${esc(t.meta.description)}">

@@ -50,3 +50,7 @@ test('no invented figures: only allowed numbers appear in copy', () => {
 test('le portfolio ne vise aucune entreprise en particulier', () => {
   assert.doesNotMatch(JSON.stringify([fr, en]), /revolut|acquiring/i);
 });
+
+test('noms de clients et mentions retirés par Yanis', () => {
+  assert.doesNotMatch(JSON.stringify([fr, en]), /belhote|m[ée]tisse|paris/i);
+});

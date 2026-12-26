@@ -68,8 +68,7 @@
       "Le site de Carthago Management",
       "Les offres de l'agence pour les entreprises",
       "Un film produit par le studio vidéo",
-      "Le même film, en version téléphone",
-      "La stratégie digitale de Métisse Services"
+      "Le même film, en version téléphone"
     ],
     "contact_titre": "Une carte, un terminal, un ticket.",
     "contact_aide": "Passez la carte : le ticket sort avec tout ce qu'il faut pour me joindre."
@@ -165,13 +164,13 @@
         ],
         [
           "Des sites sur mesure.",
-          "Dont celui de BELHOTE, conciergerie lyonnaise."
+          "Dont celui d'une conciergerie lyonnaise."
         ]
       ]
     },
     "contact": {
       "titre": "On signe quand ?",
-      "sous": "Yanis Bouchouka, Lyon, ouvert à Paris",
+      "sous": "Yanis Bouchouka, Lyon",
       "diapos": [
         [
           "Français. Arabe. Anglais.",
@@ -197,7 +196,7 @@
         ],
         [
           "Basé à",
-          "Lyon, ouvert à Paris"
+          "Lyon"
         ]
       ],
       "total": "Disponible"

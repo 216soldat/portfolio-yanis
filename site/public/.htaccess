@@ -1,0 +1,2 @@
+# Lu par un hébergement Apache (OVH) ; Cloudflare utilise wrangler.jsonc
+ErrorDocument 404 /404.html

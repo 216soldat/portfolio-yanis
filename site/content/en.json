@@ -68,8 +68,7 @@
       "The Carthago Management website",
       "The agency's services for businesses",
       "A film made by the video studio",
-      "The same film, cut for phones",
-      "The digital strategy for Métisse Services"
+      "The same film, cut for phones"
     ],
     "contact_titre": "A card, a terminal, a receipt.",
     "contact_aide": "Use the card: the receipt prints everything you need to reach me."
@@ -165,13 +164,13 @@
         ],
         [
           "Custom websites.",
-          "Including one for BELHOTE, a concierge company in Lyon."
+          "Including one for a concierge company in Lyon."
         ]
       ]
     },
     "contact": {
       "titre": "When do we sign?",
-      "sous": "Yanis Bouchouka, Lyon, open to Paris",
+      "sous": "Yanis Bouchouka, Lyon",
       "diapos": [
         [
           "French. Arabic. English.",
@@ -197,7 +196,7 @@
         ],
         [
           "Based in",
-          "Lyon, open to Paris"
+          "Lyon"
         ]
       ],
       "total": "Available"
