@@ -1,0 +1,51 @@
+# Publie le site sur l'hébergement OVH à chaque envoi sur main.
+# Réglages GitHub (Settings > Secrets and variables > Actions) :
+#   secrets   : OVH_LOGIN, OVH_MOT_DE_PASSE
+#   variables : OVH_SERVEUR, OVH_EMPREINTE (résultat de « ssh-keyscan -t ed25519 <serveur> »)
+# OVH refuse le FTP chiffré : l'envoi passe par SFTP, à activer dans l'onglet FTP - SSH.
+name: Publier sur OVH
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ovh
+
+jobs:
+  publier:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Envoyer dans www
+        env:
+          SERVEUR: ${{ vars.OVH_SERVEUR }}
+          EMPREINTE: ${{ vars.OVH_EMPREINTE }}
+          LOGIN: ${{ secrets.OVH_LOGIN }}
+          SSHPASS: ${{ secrets.OVH_MOT_DE_PASSE }}
+        run: |
+          for nom in SERVEUR EMPREINTE LOGIN SSHPASS; do
+            [ -n "${!nom}" ] || { echo "::error::Réglage GitHub manquant pour $nom (voir .github/workflows/ovh.yml)"; exit 1; }
+          done
+          printf '%s\n' "$EMPREINTE" > "$RUNNER_TEMP/known_hosts"
+          envoyer() {
+            sshpass -e scp -r -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+              -o PubkeyAuthentication=no -o ConnectTimeout=30 "$1" "$LOGIN@$SERVEUR:www/"
+          }
+          # les fichiers assets/ d'abord : une page en ligne ne pointe jamais vers un fichier absent
+          envoyer dist/assets
+          envoyer dist/.
