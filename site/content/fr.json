@@ -310,5 +310,20 @@
     "titre": "Le film de présentation",
     "voir": "Voir le film, 35 s",
     "son": "Regarder avec le son"
+  },
+  "ecrire": {
+    "titre": "Écrivez-moi.",
+    "aide": "Le formulaire arrive droit dans ma boîte mail. Vous pouvez aussi m'écrire à cette adresse.",
+    "copier": "Copier l'adresse",
+    "copie": "Adresse copiée",
+    "nom": "Votre nom",
+    "email": "Votre e-mail",
+    "message": "Votre message",
+    "envoyer": "Envoyer",
+    "envoi": "Envoi en cours…",
+    "envoye": "Message envoyé, merci. Je vous réponds par e-mail.",
+    "incomplet": "Il manque votre nom, un e-mail valide ou votre message.",
+    "trop": "Vous avez déjà envoyé plusieurs messages. Réessayez dans une heure ou écrivez à l'adresse affichée.",
+    "erreur": "Le message n'est pas parti. Écrivez-moi directement à l'adresse affichée."
   }
 }

@@ -205,7 +205,6 @@ export async function initGuide(el) {
     dire('');
     if (!discussion) faire('saute', 1.1, performance.now() / 1000);
     discussion ??= import('./discussion.js').then((m) => m.initDiscussion({
-      mail: el.dataset.mail,
       cv: el.dataset.cv,
       bouton,
       geste: (nom) => {

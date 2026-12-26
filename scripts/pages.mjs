@@ -36,8 +36,33 @@ const apercu = (t, profil, lang, chemin, titre) => `<meta name="description" con
 function liens(t, lang, profil) {
   const cv = profil[`cv_${lang}`];
   return `<div class="actions">
-      <a class="bouton plein" href="mailto:${esc(profil.email)}">${esc(t.meta.ecrire)}</a>
+      <a class="bouton plein" href="${url(lang, 'contact')}#ecrire">${esc(t.meta.ecrire)}</a>
       ${cv ? `<a class="bouton verre" href="${esc(cv)}" download>${esc(t.meta.cv)}</a>` : ''}
+    </div>
+    <p class="adresse"><a href="mailto:${esc(profil.email)}">${esc(profil.email)}</a></p>`;
+}
+
+// l'adresse en grand, et le formulaire ; contact.php (hébergement OVH) transmet le message
+function ecrire(t, lang, profil) {
+  const e = t.ecrire;
+  const cv = profil[`cv_${lang}`];
+  const dits = ['envoi', 'envoye', 'incomplet', 'trop', 'erreur'].map((k) => ` data-${k}="${esc(e[k])}"`).join('');
+  return `<div class="ecrire" id="ecrire">
+      <div class="ecrire-gauche">
+        <h2>${esc(e.titre)}</h2>
+        <p>${esc(e.aide)}</p>
+        <a class="ecrire-adresse" href="mailto:${esc(profil.email)}">${esc(profil.email).replace('@', '@<wbr>')}</a>
+        <div class="actions"><button class="bouton verre copier" type="button" data-adresse="${esc(profil.email)}" data-fait="${esc(e.copie)}">${esc(e.copier)}</button>${cv ? `<a class="bouton verre" href="${esc(cv)}" download>${esc(t.meta.cv)}</a>` : ''}</div>
+      </div>
+      <form method="post" action="${esc(profil.site)}/contact.php"${dits}>
+        <input type="hidden" name="langue" value="${lang}">
+        <label class="ecrire-piege" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+        <label>${esc(e.nom)}<input name="nom" required maxlength="80" autocomplete="name"></label>
+        <label>${esc(e.email)}<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
+        <label>${esc(e.message)}<textarea name="message" required maxlength="5000" rows="6"></textarea></label>
+        <button class="bouton" type="submit">${esc(e.envoyer)}</button>
+        <p class="ecrire-etat" role="status" tabindex="-1"></p>
+      </form>
     </div>`;
 }
 
@@ -114,7 +139,7 @@ const SCENES = {
       <div class="actions"><button class="bouton verre avant" type="button" aria-label="${esc(t.jeux.galerie_avant)}">←</button><button class="bouton verre apres" type="button" aria-label="${esc(t.jeux.galerie_apres)}">→</button></div>
     </div>`,
   contact: (t, lang, profil) => `
-    ${liens(t, lang, profil)}
+    ${ecrire(t, lang, profil)}
     <h2>${esc(t.jeux.contact_titre)}</h2><p class="aide">${esc(t.jeux.contact_aide)}</p>
     ${paiement(t, profil, recu(t, t.pages.contact, lang, profil))}`,
 };
@@ -152,7 +177,7 @@ ${apercu(t, profil, lang, url(lang, page), titre)}
   <section class="keynote" style="--n:${p.diapos.length}"${page === 'accueil' ? ' data-objets="magasin agence talents terminal"' : ''}>
     <div class="diapos">
       ${page === 'accueil' ? '<div class="scene3d" aria-hidden="true"><canvas class="objet"></canvas><i class="laser"></i></div>' : '<i class="goutte" aria-hidden="true"></i>'}
-      <div class="diapo la"${corps(p.titre)}><h1>${phrases(p.titre)}</h1><div class="sous"><p>${esc(p.sous)}</p>${page === 'accueil' ? `<a class="bouton plein voir-film" href="#film">${esc(t.film.voir)}</a>` : ''}</div></div>
+      <div class="diapo la"${corps(p.titre)}><h1>${phrases(p.titre)}</h1><div class="sous"><p>${esc(p.sous)}</p>${page === 'accueil' ? `<a class="bouton plein voir-film" href="#film">${esc(t.film.voir)}</a>` : ''}${page === 'contact' ? `<a class="bouton plein voir-ecrire" href="#ecrire">${esc(t.meta.ecrire)}</a>` : ''}</div></div>
       ${diapos}
     </div>
     <p class="defiler">${esc(t.meta.defiler)}<span class="touches">${esc(t.meta.defiler_touches)}</span></p>
@@ -162,7 +187,7 @@ ${apercu(t, profil, lang, url(lang, page), titre)}
   </section>
   ${suivante ? `<a class="suite" href="${url(lang, suivante)}"><small>${esc(t.meta.suivant)}</small><span>${esc(t.nav[suivante])}</span></a>` : ''}
 </main>
-<div class="guide" data-grand="${page === 'accueil' ? 'oui' : 'non'}" data-mots="${esc(JSON.stringify(t.guide[page]))}" data-mail="${esc(profil.email)}" data-cv="${esc(profil[`cv_${lang}`])}"><button type="button" aria-label="${esc(t.meta.guide)} : ${esc(t.meta.guide_question)}" aria-haspopup="dialog"><canvas></canvas><span class="guide-invite">${esc(t.meta.guide_question)}</span></button><p class="guide-bulle" aria-hidden="true"></p></div>
+<div class="guide" data-grand="${page === 'accueil' ? 'oui' : 'non'}" data-mots="${esc(JSON.stringify(t.guide[page]))}" data-cv="${esc(profil[`cv_${lang}`])}"><button type="button" aria-label="${esc(t.meta.guide)} : ${esc(t.meta.guide_question)}" aria-haspopup="dialog"><canvas></canvas><span class="guide-invite">${esc(t.meta.guide_question)}</span></button><p class="guide-bulle" aria-hidden="true"></p></div>
 </body>
 </html>
 `;

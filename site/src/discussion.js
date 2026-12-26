@@ -10,7 +10,7 @@ const el = (nom, classe, texte) => {
   return n;
 };
 
-export function initDiscussion({ mail, cv, bouton, geste }) {
+export function initDiscussion({ cv, bouton, geste }) {
   const ici = document.documentElement.lang === 'en' ? 'en' : 'fr';
   const T = { fr, en };
   const t = T[ici];
@@ -46,7 +46,11 @@ export function initDiscussion({ mail, cv, bouton, geste }) {
     const a = el('a', 'discussion-lien');
     if (nom === 'mail') {
       a.textContent = l.mail;
-      a.href = `mailto:${mail}?subject=${encodeURIComponent(l.objet)}${question ? `&body=${encodeURIComponent(question)}` : ''}`;
+      a.href = `/${ici}/contact/#ecrire`;
+      a.addEventListener('click', () => {
+        try { if (question) sessionStorage.setItem('question', question); } catch { /* navigation privée */ }
+        if (a.pathname === location.pathname) basculer(false);
+      });
     } else if (nom === 'cv') {
       a.textContent = l.cv;
       a.href = cv;

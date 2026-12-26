@@ -4,6 +4,7 @@ import '@fontsource/ibm-plex-mono/600.css';
 import './style.css';
 import { initScene } from './scene.js';
 import { initGuide } from './guide.js';
+import { initContact } from './contact.js';
 import { initFilm } from './film.js';
 import * as jeux from './jeux.js';
 import { initMouvement } from './mouvement.js';
@@ -28,6 +29,7 @@ for (const g of ['wheel', 'touchstart']) addEventListener(g, () => { course++; }
 initGuide(document.querySelector('.guide'));
 initMouvement();
 initFilm(document.querySelector('.film'), allerA);
+initContact(document.querySelector('.ecrire'));
 initMusique(document.querySelector('.son'));
 for (const nom of ['caisse', 'paiement', 'jours', 'signature', 'galerie']) {
   document.querySelectorAll(`.${nom}`).forEach((el) => jeux[nom](el));
@@ -47,7 +49,7 @@ document.querySelector('.langue')?.addEventListener('click', (e) => {
 const section = document.querySelector('.keynote');
 const scene = initScene(section);
 addEventListener('keydown', (e) => {
-  if (e.target.closest('input, button, a, canvas, video, .piste') || e.ctrlKey || e.metaKey || e.altKey || !scene.dedans()) return;
+  if (e.target.closest('input, textarea, button, a, canvas, video, .piste') || e.ctrlKey || e.metaKey || e.altKey || !scene.dedans()) return;
   const sens = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
   if (!sens) return;
   e.preventDefault();

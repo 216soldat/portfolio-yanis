@@ -5,7 +5,7 @@
   "envoyer": "Envoyer",
   "fermer": "Fermer",
   "accueil": "Bonjour ! Posez-moi une question sur Yanis, ou choisissez-en une.",
-  "inconnu": "Ça, je ne sais pas, et je préfère ne pas inventer. Envoyez-lui la question, elle est déjà dans le message.",
+  "inconnu": "Ça, je ne sais pas, et je préfère ne pas inventer. Envoyez-lui la question, elle est déjà dans le formulaire.",
   "arabe": "مرحبًا! أجيب هنا بالفرنسية أو بالإنجليزية فقط، لكن يانيس يتكلم العربية بطلاقة. راسلوه مباشرة.",
   "mail": "Lui écrire",
   "cv": "Télécharger son CV",
@@ -399,7 +399,7 @@
         "parler"
       ],
       "q": "Comment le joindre ?",
-      "r": "Par e-mail, c'est le plus simple : yanisbouchouka03@gmail.com. Un clic et votre message est prêt.",
+      "r": "Par e-mail, c'est le plus simple : contact@yanisbouchouka.com. Ou par le formulaire, juste ici.",
       "lien": "mail"
     },
     {

@@ -51,6 +51,20 @@ test('le portfolio ne vise aucune entreprise en particulier', () => {
   assert.doesNotMatch(JSON.stringify([fr, en]), /revolut|acquiring/i);
 });
 
+test("les boutons « m'écrire » mènent au formulaire, relié à l'hébergement", () => {
+  const out = mkdtempSync(join(tmpdir(), 'pf-'));
+  buildPages(out);
+  const lire = (...p) => readFileSync(join(out, ...p, 'index.html'), 'utf8');
+  assert.match(lire('fr'), /href="\/fr\/contact\/#ecrire"/);
+  for (const l of ['fr', 'en']) {
+    const h = lire(l, 'contact');
+    assert.match(h, /id="ecrire"/);
+    assert.match(h, /action="https:\/\/www\.yanisbouchouka\.com\/contact\.php"/);
+    assert.match(h, /mailto:contact@yanisbouchouka\.com/);
+  }
+  assert.ok(existsSync('site/public/contact.php'));
+});
+
 test('noms de clients et mentions retirés par Yanis', () => {
   assert.doesNotMatch(JSON.stringify([fr, en]), /belhote|m[ée]tisse|paris|car.?s? ?wash/i);
 });

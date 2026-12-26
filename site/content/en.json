@@ -8,7 +8,7 @@
     "defiler": "Scroll",
     "suivant": "Up next",
     "menu": "Contents",
-    "ecrire": "Email me",
+    "ecrire": "Write to me",
     "cv": "Download my CV",
     "terminal_ecran": "Drag the card onto the terminal",
     "terminal_ok": "Payment accepted",
@@ -310,5 +310,20 @@
     "titre": "The introduction film",
     "voir": "Watch the film, 35 s",
     "son": "Watch with sound"
+  },
+  "ecrire": {
+    "titre": "Write to me.",
+    "aide": "The form goes straight to my inbox. You can also email me at this address.",
+    "copier": "Copy the address",
+    "copie": "Address copied",
+    "nom": "Your name",
+    "email": "Your email",
+    "message": "Your message",
+    "envoyer": "Send",
+    "envoi": "Sending…",
+    "envoye": "Message sent, thank you. I will reply by email.",
+    "incomplet": "Your name, a valid email or your message is missing.",
+    "trop": "You have already sent several messages. Try again in an hour or use the address shown.",
+    "erreur": "The message was not sent. Please email me at the address shown."
   }
 }
