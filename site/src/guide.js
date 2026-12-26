@@ -114,6 +114,8 @@ export async function initGuide(el) {
   const diapos = section.querySelectorAll('.diapo').length;
   const enGrand = el.dataset.grand === 'oui';
   const canvas = bouton.querySelector('canvas');
+  const invite = bouton.querySelector('.guide-invite');
+  let ouvert = null;
   const gl = canvas.getContext('webgl', { antialias: true, alpha: true, powerPreference: 'low-power' });
   if (!gl) { el.remove(); return; }
   const { sommets, faces } = await demander({ nom: 'robot' });
@@ -164,9 +166,15 @@ export async function initGuide(el) {
   function cible() {
     const etroit = W < 821;
     const petit = etroit ? min(112, W * 0.27) : max(150, min(215, H * 0.23));
-    const coin = { x: W - petit * (etroit ? 0.46 : 0.62), y: H - petit * (etroit ? 0.42 : 0.56), h: petit };
+    const coin = { x: W - petit * (etroit ? 0.6 : 0.62), y: H - petit * (etroit ? 0.62 : 0.58), h: petit };
+    const cadre = ouvert?.cadre();
+    if (cadre) {
+      // sur téléphone il se perche sur le panneau, sinon il reste dessous
+      if (etroit) return { x: W - petit * 0.7, y: cadre.top - petit * 0.3, h: petit };
+      return coin;
+    }
     if (!enGrand) return coin;
-    const grand = etroit ? { x: W / 2, y: H * 0.35, h: min(H * 0.46, W * 0.98) } : { x: W / 2, y: H * 0.53, h: min(H * 0.74, W * 0.44) };
+    const grand = etroit ? { x: W / 2, y: H * 0.35, h: min(H * 0.46, W * 0.98) } : { x: W / 2, y: H * 0.51, h: min(H * 0.72, W * 0.44) };
     const t = doux(0.06, 0.55, (scrollY - haut) / (H * 1.2));
     return { x: grand.x + (coin.x - grand.x) * t, y: grand.y + (coin.y - grand.y) * t, h: grand.h + (coin.h - grand.h) * t };
   }
@@ -188,11 +196,23 @@ export async function initGuide(el) {
       effacer = setTimeout(() => bulle.classList.remove('visible'), temps);
     }, 180);
   }
-  let clics = 0;
-  bouton.addEventListener('click', () => {
-    const s = performance.now() / 1000;
-    faire(clics++ % 2 ? 'salut' : 'saute', clics % 2 ? 1.1 : 2, s);
-    dire(mots[etape()] || mots[0]);
+  // un clic ouvre la discussion
+  let discussion = null;
+  let parle = 0;
+  bouton.addEventListener('click', async () => {
+    dire('');
+    if (!discussion) faire('saute', 1.1, performance.now() / 1000);
+    discussion ??= import('./discussion.js').then((m) => m.initDiscussion({
+      mail: el.dataset.mail,
+      cv: el.dataset.cv,
+      bouton,
+      geste: (nom) => {
+        const s = performance.now() / 1000;
+        if (nom === 'cherche') faire('montre', 0.9, s);
+        else { faire('salut', 1.8, s); parle = s + 1.6; }
+      },
+    }));
+    try { const d = await discussion; ouvert = d; d.basculer(); } catch { discussion = null; }
   });
 
   const os = new Float32Array(96);
@@ -236,7 +256,7 @@ export async function initGuide(el) {
         attente = 0;
         const petit = W < 821;
         faire(e === 0 || e === diapos + 1 ? 'salut' : e >= diapos && !petit ? 'montre' : e % 2 ? 'montre' : 'saute', e === 0 ? 2.6 : e % 2 || e >= diapos ? 2.2 : 1.1, s);
-        dire(mots[e]);
+        if (!ouvert?.cadre()) dire(mots[e]);
       }
     } else attente = 0;
     if (s > prochain && marche < 0.05) faire(['salut', 'saute', 'montre'][Math.floor(Math.random() * 3)], 1.6, s);
@@ -250,6 +270,7 @@ export async function initGuide(el) {
     cap[1] += (vise[1] - cap[1]) * w;
 
     const p = poser(s, { geste, marche, sens, cap, rythme: battement() });
+    if (s < parle && p.mine[2] < 0.5) p.mine[3] = sin(s * 17) > 0 ? 1 : 0;
     // la définition suit la taille affichée, par paliers
     const but = min(1100, Math.round((P.h * 1.16 * min(devicePixelRatio || 1, 2)) / 64 + 0.5) * 64);
     if (but > cote || but < cote * 0.6) { cote = but; canvas.width = canvas.height = but; gl.viewport(0, 0, but, but); }
@@ -275,6 +296,10 @@ export async function initGuide(el) {
     const grand = P.h > 260;
     const etroit = W < 821;
     bulle.classList.toggle('dessus', !grand);
+    // l'étiquette garde sa taille quand le robot change d'échelle
+    invite.style.transform = `translate(-50%, 0) scale(${(100 / l).toFixed(4)})`;
+    invite.classList.toggle('bas', !grand);
+    invite.classList.toggle('cachee', !!ouvert?.cadre() || (grand && etroit));
     bulle.classList.toggle('serree', grand && etroit);
     bulle.style.transform = grand && etroit
       ? `translate(${(P.x + 20).toFixed(1)}px, ${(P.y - P.h * 0.40).toFixed(1)}px) translate(0, -100%)`

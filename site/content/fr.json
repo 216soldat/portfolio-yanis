@@ -1,7 +1,7 @@
 {
   "meta": {
     "titre": "Yanis Bouchouka, commercial",
-    "description": "Portfolio de Yanis Bouchouka : le magasin, une agence montée en un mois, des signatures. Commercial et fondateur d'agence, à Lyon.",
+    "description": "Yanis Bouchouka, commercial et fondateur d'agence. Il prospecte, il signe, il construit les outils. Lyon et Tunisie, trois langues, certifié IA.",
     "langue_autre": "EN",
     "langue_autre_label": "English version",
     "defiler": "Faites défiler",
@@ -17,7 +17,8 @@
     "ticket_total": "Total",
     "ticket_merci": "Merci de votre visite",
     "defiler_touches": ", ou utilisez les flèches",
-    "guide": "Le guide"
+    "guide": "Le guide",
+    "guide_question": "Une question ?"
   },
   "nav": {
     "accueil": "Accueil",
@@ -73,28 +74,52 @@
       "Le même film, en version téléphone"
     ],
     "contact_titre": "Une carte, un terminal, un ticket.",
-    "contact_aide": "Passez la carte : le ticket sort avec tout ce qu'il faut pour me joindre."
+    "contact_aide": "Passez la carte : le ticket sort avec tout ce qu'il faut pour me joindre.",
+    "raisons_titre": "Quatre raisons de me choisir.",
+    "raisons": [
+      [
+        "Je signe.",
+        "Prospection, rendez-vous, négociation, contrat. Je mène la vente du premier message à la signature.",
+        "signer"
+      ],
+      [
+        "Je construis.",
+        "Une agence, son CRM, son application interne, des sites. Quand un outil manque, je le fabrique.",
+        "livrer"
+      ],
+      [
+        "Je suis certifié IA.",
+        "AI Foundation, CertiProf, novembre 2026. J'automatise les relances et les rapports pour passer plus de temps avec les clients.",
+        "batir"
+      ],
+      [
+        "Je parle aux deux rives.",
+        "Lyon et la Tunisie. Français, arabe, anglais. J'ai travaillé la stratégie commerciale d'un grand fabricant de denim tunisien.",
+        "contact"
+      ]
+    ],
+    "fin_titre": "On en parle ?"
   },
   "pages": {
     "accueil": {
       "titre": "Je connais le comptoir. Des deux côtés.",
-      "sous": "Yanis Bouchouka, commercial et fondateur d'agence",
+      "sous": "Yanis Bouchouka. Je prospecte, je signe, je construis.",
       "diapos": [
         [
           "D'abord, le magasin.",
-          "Brico Dépôt, Action, Super U, puis chef d'équipe chez Car's Wash 69."
+          "Brico Dépôt, Action, Super U. Le client en face, tous les jours."
         ],
         [
           "Ensuite, ma propre agence.",
-          "Carthago Management. L'essentiel construit en un mois."
+          "Carthago Management, fondée en 2023. L'essentiel construit en un mois."
         ],
         [
           "5 talents signés.",
-          "Prospecter, présenter, négocier, conclure."
+          "Trouvés, convaincus, puis accompagnés."
         ],
         [
           "La prochaine vente, avec vous.",
-          "Un produit à vendre, une équipe à renforcer, un projet à lancer."
+          "Un produit à vendre, un marché à ouvrir, une équipe à renforcer."
         ]
       ]
     },
@@ -107,8 +132,8 @@
           "C'est là que j'ai appris le contact client."
         ],
         [
-          "Chaque jour, la caisse doit être juste.",
-          "Chez Car's Wash 69, chef d'équipe : encaissements et clôture quotidienne."
+          "Une équipe, ça se forme.",
+          "Planning, formation, encaissements, clôture de caisse : j'ai aussi encadré."
         ],
         [
           "J'ai appris à vendre en regardant les gens acheter.",
@@ -129,6 +154,10 @@
           "Une offre, des contrats, des outils et les premiers talents."
         ],
         [
+          "Un projet, ça se chiffre.",
+          "Click & Vrac, projet d'études mené avec 4 associés : business plan, modèle financier, site avec simulateur 3D."
+        ],
+        [
           "Un projet se lance à cette vitesse.",
           ""
         ]
@@ -143,12 +172,16 @@
           "Chacun m'a confié une partie de sa carrière."
         ],
         [
-          "Écouter. Rassurer. Conclure.",
-          "Puis revenir voir le client."
+          "Objectifs atteints.",
+          "Chez Dynergie : prospects qualifiés, CRM à jour, relances tenues, rendez-vous au compte."
         ],
         [
-          "Un pipeline, tous les jours.",
-          "Chez Dynergie : prospects qualifiés et suivi quotidien dans le CRM."
+          "Signer, puis garder.",
+          "Bilans réguliers, signaux de départ repérés tôt, nouvelles offres au bon moment."
+        ],
+        [
+          "Écouter. Rassurer. Conclure.",
+          "Puis revenir voir le client."
         ]
       ]
     },
@@ -158,7 +191,7 @@
       "diapos": [
         [
           "Un CRM.",
-          "Chaque talent, chaque contact, chaque deal au même endroit."
+          "Chaque talent, chaque contact, chaque deal au même endroit. Les relances partent seules."
         ],
         [
           "Un studio vidéo en ligne.",
@@ -167,6 +200,10 @@
         [
           "Des sites sur mesure.",
           "Dont celui d'une conciergerie lyonnaise."
+        ],
+        [
+          "Certifié IA.",
+          "AI Foundation, CertiProf, 2026. L'IA au service de la vente, pas l'inverse."
         ]
       ]
     },
@@ -177,6 +214,10 @@
         [
           "Français. Arabe. Anglais.",
           "Trois langues pour se comprendre."
+        ],
+        [
+          "Lyon. La Tunisie. Et entre les deux.",
+          "Installé à Lyon, bac en Tunisie, une agence présente dans les deux pays."
         ]
       ],
       "ticket": [
@@ -197,8 +238,16 @@
           "Bachelor ECORIS, février 2027"
         ],
         [
+          "Certifié",
+          "IA, CertiProf 2026"
+        ],
+        [
           "Basé à",
           "Lyon"
+        ],
+        [
+          "Marchés",
+          "France et Tunisie"
         ]
       ],
       "total": "Disponible"
@@ -206,12 +255,12 @@
   },
   "guide": {
     "accueil": [
-      "Bonjour ! Je vous fais visiter ?",
+      "Bonjour ! Une question ? Cliquez sur moi.",
       "On commence au magasin.",
       "Et voici son agence.",
       "Cinq talents, une équipe.",
       "La suite s'écrit avec vous.",
-      "Choisissez une porte, je vous suis.",
+      "Demandez-moi pourquoi lui.",
       ""
     ],
     "terrain": [
@@ -227,11 +276,13 @@
       "",
       "",
       "",
+      "",
       "Faites glisser les jours.",
       "On continue ?"
     ],
     "signer": [
       "Vous avez un stylo ?",
+      "",
       "",
       "",
       "",
@@ -243,11 +294,13 @@
       "",
       "",
       "",
+      "",
       "Passez d'un projet à l'autre.",
       "Dernière étape !"
     ],
     "contact": [
       "Voilà, c'est ici qu'on se parle.",
+      "",
       "",
       "Passez la carte, le ticket sort.",
       ""

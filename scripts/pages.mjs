@@ -66,9 +66,14 @@ function paiement(t, profil, suite = '') {
 
 // L'interaction propre à chaque page
 const SCENES = {
-  accueil: (t, lang) => `
+  accueil: (t, lang, profil) => `
+    <div class="raisons">
+      <h2>${esc(t.jeux.raisons_titre)}</h2>
+      ${t.jeux.raisons.map(([a, b, pg]) => `<a class="raison ${pg}" href="${url(lang, pg)}"><b>${esc(a)}</b><span>${esc(b)}</span></a>`).join('')}
+    </div>
     <h2>${esc(t.jeux.portes_titre)}</h2>
-    <div class="portes">${PAGES.slice(1).map((pg, i) => `<a class="porte ${pg}" href="${url(lang, pg)}"><span class="lueur"></span><b>${esc(t.nav[pg])}</b><small>${esc(t.jeux.portes[i])}</small></a>`).join('')}</div>`,
+    <div class="portes">${PAGES.slice(1).map((pg, i) => `<a class="porte ${pg}" href="${url(lang, pg)}"><span class="lueur"></span><b>${esc(t.nav[pg])}</b><small>${esc(t.jeux.portes[i])}</small></a>`).join('')}</div>
+    <div class="parler"><h2>${esc(t.jeux.fin_titre)}</h2>${liens(t, lang, profil)}</div>`,
   terrain: (t, lang, profil) => `
     <h2>${esc(t.jeux.caisse_titre)}</h2><p class="aide">${esc(t.jeux.caisse_aide)}</p>
     <div class="caisse" data-fin="${esc(t.jeux.caisse_fin)}">
@@ -142,7 +147,7 @@ ${apercu(t, profil, lang, url(lang, page), titre)}
   </section>
   ${suivante ? `<a class="suite" href="${url(lang, suivante)}"><small>${esc(t.meta.suivant)}</small><span>${esc(t.nav[suivante])}</span></a>` : ''}
 </main>
-<div class="guide" data-grand="${page === 'accueil' ? 'oui' : 'non'}" data-mots="${esc(JSON.stringify(t.guide[page]))}"><button type="button" aria-label="${esc(t.meta.guide)}"><canvas></canvas></button><p class="guide-bulle" aria-hidden="true"></p></div>
+<div class="guide" data-grand="${page === 'accueil' ? 'oui' : 'non'}" data-mots="${esc(JSON.stringify(t.guide[page]))}" data-mail="${esc(profil.email)}" data-cv="${esc(profil[`cv_${lang}`])}"><button type="button" aria-label="${esc(t.meta.guide)} : ${esc(t.meta.guide_question)}" aria-haspopup="dialog"><canvas></canvas><span class="guide-invite">${esc(t.meta.guide_question)}</span></button><p class="guide-bulle" aria-hidden="true"></p></div>
 </body>
 </html>
 `;

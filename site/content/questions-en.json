@@ -1,0 +1,502 @@
+{
+  "titre": "Ask me anything about Yanis",
+  "note": "Answers prepared in advance. Nothing is sent.",
+  "champ": "Your question",
+  "envoyer": "Send",
+  "fermer": "Close",
+  "accueil": "Hello! Ask me a question about Yanis, or pick one.",
+  "inconnu": "That one I don't know, and I'd rather not make it up. Send him the question, it is already in the message.",
+  "arabe": "مرحبًا! أجيب هنا بالفرنسية أو بالإنجليزية فقط، لكن يانيس يتكلم العربية بطلاقة. راسلوه مباشرة.",
+  "mail": "Email him",
+  "cv": "Download his CV",
+  "page": "Open the page",
+  "objet": "A question for you",
+  "premieres": [
+    "pourquoi",
+    "resultats",
+    "tunisie",
+    "contact"
+  ],
+  "entrees": [
+    {
+      "nom": "bonjour",
+      "mots": [
+        "hello",
+        "hi",
+        "hey",
+        "morning",
+        "evening",
+        "greetings"
+      ],
+      "q": "",
+      "r": "Hello! Ask me anything about Yanis: his background, his results, his projects, how to reach him.",
+      "lien": ""
+    },
+    {
+      "nom": "merci",
+      "mots": [
+        "thanks",
+        "thank",
+        "great",
+        "perfect",
+        "cool",
+        "awesome"
+      ],
+      "q": "",
+      "r": "My pleasure! The best next step is to write to him.",
+      "lien": "mail"
+    },
+    {
+      "nom": "robot",
+      "mots": [
+        "who are you",
+        "are you an ai",
+        "are you a bot",
+        "your name",
+        "are you real",
+        "robot",
+        "chatbot"
+      ],
+      "q": "And who are you?",
+      "r": "The house guide. My answers were prepared in advance from Yanis's background. When I don't know, I say so and give you his address.",
+      "lien": ""
+    },
+    {
+      "nom": "qui",
+      "mots": [
+        "who is yanis",
+        "who is he",
+        "about him",
+        "about yanis",
+        "introduce",
+        "summary",
+        "tell me about"
+      ],
+      "q": "Who is Yanis?",
+      "r": "A salesperson who also builds. He started on the shop floor, founded Carthago Management in 2023, signed 5 talents and made his agency's tools. He lives in Lyon and speaks French, Arabic and English.",
+      "lien": "accueil"
+    },
+    {
+      "nom": "pourquoi",
+      "mots": [
+        "why",
+        "hire",
+        "choose",
+        "strength",
+        "advantage",
+        "convinc",
+        "strong point",
+        "stand out",
+        "best quality",
+        "recruit",
+        "different"
+      ],
+      "q": "Why pick him?",
+      "r": "Because he covers the whole chain: he finds the client, closes, makes the missing tool, then looks after the client. He launched most of his agency in one month. And he is AI certified.",
+      "lien": "signer"
+    },
+    {
+      "nom": "resultats",
+      "mots": [
+        "result",
+        "figure",
+        "performance",
+        "revenue",
+        "turnover",
+        "profit",
+        "how many clients",
+        "numbers",
+        "target",
+        "proof",
+        "achiev"
+      ],
+      "q": "What results?",
+      "r": "5 talents signed, an agency mostly built in one month, and qualified-meeting targets met at Dynergie. Amounts and exact client numbers stay confidential.",
+      "lien": "signer"
+    },
+    {
+      "nom": "parcours",
+      "mots": [
+        "background",
+        "experience",
+        "career",
+        "resume",
+        "worked",
+        "before",
+        "previous",
+        "job",
+        "history"
+      ],
+      "q": "What is his background?",
+      "r": "Retail first: Brico Dépôt, Action, Super U. Then Carthago Management, the agency he founded in 2023. In March 2025, a sales assignment at Dynergie. He also did a 5-month internship in the textile industry in Tunisia.",
+      "lien": "cv"
+    },
+    {
+      "nom": "agence",
+      "mots": [
+        "agency",
+        "carthago",
+        "management",
+        "creator",
+        "influencer",
+        "streamer"
+      ],
+      "q": "What is his agency?",
+      "r": "Carthago Management represents French-speaking content creators. Yanis founded it in 2023 and runs the full cycle: finding talents, negotiating, signing, then helping them grow.",
+      "lien": "batir"
+    },
+    {
+      "nom": "talents",
+      "mots": [
+        "talent",
+        "how many talents",
+        "signed"
+      ],
+      "q": "How many talents has he signed?",
+      "r": "Five. He approached them, convinced them, signed them, and he supports them. Their names are his to share.",
+      "lien": "signer"
+    },
+    {
+      "nom": "vente",
+      "mots": [
+        "sell",
+        "sale",
+        "prospect",
+        "negotiat",
+        "closing",
+        "close",
+        "pipeline",
+        "method",
+        "client",
+        "customer",
+        "retention",
+        "follow",
+        "b2b"
+      ],
+      "q": "How does he sell?",
+      "r": "He listens, qualifies, proposes, closes, then comes back to the client. He handles prospecting, the CRM pipeline, negotiation and retention.",
+      "lien": "signer"
+    },
+    {
+      "nom": "ia",
+      "mots": [
+        "ai",
+        "artificial",
+        "intelligence",
+        "certif",
+        "certificate",
+        "automat",
+        "chatgpt",
+        "make",
+        "zapier"
+      ],
+      "q": "Does he know AI?",
+      "r": "Yes, and it is certified: AI Foundation, issued by CertiProf in November 2026. He uses it with Make and Zapier to automate follow-ups and reports.",
+      "lien": "livrer"
+    },
+    {
+      "nom": "outils",
+      "mots": [
+        "tool",
+        "software",
+        "crm",
+        "hubspot",
+        "excel",
+        "technical",
+        "skill",
+        "code",
+        "coding",
+        "program",
+        "can he do"
+      ],
+      "q": "Which tools does he use?",
+      "r": "For sales: HubSpot, Intercom, ClickUp. For numbers: advanced Excel. For building: Make, Zapier, PostgreSQL basics and web. He built his agency's CRM.",
+      "lien": "livrer"
+    },
+    {
+      "nom": "projets",
+      "mots": [
+        "project",
+        "website",
+        "web",
+        "application",
+        "portfolio",
+        "studio",
+        "video",
+        "concierge",
+        "built",
+        "build"
+      ],
+      "q": "What has he built?",
+      "r": "His agency's CRM and internal app, an online video studio, and custom websites, including one for a concierge company in Lyon. Screenshots are on the Delivering page.",
+      "lien": "livrer"
+    },
+    {
+      "nom": "tunisie",
+      "mots": [
+        "tunisi",
+        "tunis",
+        "carthage",
+        "africa",
+        "denim",
+        "textile",
+        "jeans",
+        "international",
+        "export",
+        "market"
+      ],
+      "q": "What about Tunisia?",
+      "r": "He finished school there, at the International School of Carthage, and did a 5-month textile internship. In 2026 he worked with a partner on the entry strategy for a major Tunisian denim manufacturer. He is fluent in Arabic.",
+      "lien": "contact"
+    },
+    {
+      "nom": "langues",
+      "mots": [
+        "language",
+        "speak",
+        "arabic",
+        "english",
+        "french",
+        "bilingual",
+        "trilingual"
+      ],
+      "q": "Which languages does he speak?",
+      "r": "Three: native French, fluent Arabic (C2) and professional English (B2).",
+      "lien": "contact"
+    },
+    {
+      "nom": "formation",
+      "mots": [
+        "education",
+        "study",
+        "studies",
+        "school",
+        "bachelor",
+        "ecoris",
+        "degree",
+        "student",
+        "universit",
+        "diploma"
+      ],
+      "q": "What did he study?",
+      "r": "A bachelor in business development and marketing at ECORIS Lyon, majoring in international management, graduating in February 2027. Before that, a French baccalauréat in Tunisia.",
+      "lien": "cv"
+    },
+    {
+      "nom": "dispo",
+      "mots": [
+        "availab",
+        "when",
+        "start",
+        "date",
+        "notice"
+      ],
+      "q": "Is he available?",
+      "r": "Yes, he is open to offers. His bachelor ends in February 2027. For an exact date, ask him directly.",
+      "lien": "mail"
+    },
+    {
+      "nom": "contrat",
+      "mots": [
+        "contract",
+        "permanent",
+        "freelance",
+        "internship",
+        "full time",
+        "part time",
+        "assignment",
+        "mission"
+      ],
+      "q": "What kind of contract?",
+      "r": "A job, an assignment or a project to launch: he considers them all. Tell him what you need in two lines.",
+      "lien": "mail"
+    },
+    {
+      "nom": "prix",
+      "mots": [
+        "price",
+        "rate",
+        "salary",
+        "cost",
+        "pay",
+        "fee",
+        "quote",
+        "budget",
+        "invoice",
+        "expensive"
+      ],
+      "q": "What does it cost?",
+      "r": "It depends on the job or the project, so I won't make up a number. Describe your need and he will answer.",
+      "lien": "mail"
+    },
+    {
+      "nom": "lieu",
+      "mots": [
+        "lyon",
+        "live",
+        "where is he",
+        "based",
+        "location",
+        "city",
+        "remote",
+        "relocat",
+        "driving",
+        "travel"
+      ],
+      "q": "Where is he based?",
+      "r": "In Lyon. He has a driving licence and is open to remote work. He also knows Tunisia very well.",
+      "lien": "contact"
+    },
+    {
+      "nom": "contact",
+      "mots": [
+        "contact",
+        "reach",
+        "mail",
+        "email",
+        "write",
+        "call",
+        "phone",
+        "number",
+        "whatsapp",
+        "linkedin",
+        "meeting",
+        "meet",
+        "message",
+        "talk"
+      ],
+      "q": "How do I reach him?",
+      "r": "Email is easiest: yanisbouchouka03@gmail.com. One click and your message is ready.",
+      "lien": "mail"
+    },
+    {
+      "nom": "cv",
+      "mots": [
+        "cv",
+        "resume",
+        "curriculum",
+        "download",
+        "pdf"
+      ],
+      "q": "Can I have his CV?",
+      "r": "Of course, here it is, in English. The French version is on the French side of the site.",
+      "lien": "cv"
+    },
+    {
+      "nom": "magasin",
+      "mots": [
+        "shop",
+        "store",
+        "retail",
+        "brico",
+        "action",
+        "super",
+        "till",
+        "counter",
+        "supermarket"
+      ],
+      "q": "Has he worked in retail?",
+      "r": "Yes: Brico Dépôt, Action, Super U. That is where he learned to deal with customers. He has also led a team: scheduling, training, cash reconciliation.",
+      "lien": "terrain"
+    },
+    {
+      "nom": "equipe",
+      "mots": [
+        "team",
+        "manage",
+        "manager",
+        "lead",
+        "leader",
+        "leadership",
+        "colleague"
+      ],
+      "q": "Can he lead a team?",
+      "r": "Yes. He has run schedules and trained people on the job, he has led his agency since 2023, and he ran the Click & Vrac project with 4 co-founders.",
+      "lien": "batir"
+    },
+    {
+      "nom": "dynergie",
+      "mots": [
+        "dynergie",
+        "telesales",
+        "appointment"
+      ],
+      "q": "What about Dynergie?",
+      "r": "A sales assignment in March 2025: qualifying prospects, managing the CRM pipeline, daily reporting. Qualified-meeting targets met.",
+      "lien": "signer"
+    },
+    {
+      "nom": "click",
+      "mots": [
+        "click",
+        "vrac",
+        "business",
+        "plan",
+        "financ",
+        "company",
+        "startup"
+      ],
+      "q": "What is Click & Vrac?",
+      "r": "A startup project run during his studies with 4 co-founders. He was its CEO: business plan, Excel financial model, website with a 3D simulator.",
+      "lien": "batir"
+    },
+    {
+      "nom": "loisirs",
+      "mots": [
+        "hobby",
+        "hobbies",
+        "sport",
+        "basketball",
+        "interest",
+        "free time",
+        "esports",
+        "esport"
+      ],
+      "q": "And outside work?",
+      "r": "Competitive basketball, esports, and a real curiosity for tech and AI.",
+      "lien": ""
+    },
+    {
+      "nom": "defaut",
+      "mots": [
+        "weakness",
+        "flaw",
+        "weak point",
+        "worst"
+      ],
+      "q": "His weak spot?",
+      "r": "I am his robot, so I am biased. Ask him in person, he likes direct questions.",
+      "lien": "mail"
+    },
+    {
+      "nom": "site",
+      "mots": [
+        "this site",
+        "this website",
+        "made this",
+        "animation",
+        "3d",
+        "music"
+      ],
+      "q": "What is this site?",
+      "r": "His portfolio. The objects and I are in 3D, computed live in your browser. Each page has its own small experience: a till, an agency to build, a contract to sign.",
+      "lien": "terrain"
+    },
+    {
+      "nom": "aide",
+      "mots": [
+        "help me",
+        "for me",
+        "work together",
+        "work with him",
+        "do for us",
+        "offer",
+        "service",
+        "collaborat"
+      ],
+      "q": "What can he do for me?",
+      "r": "Sell your product, open a market in France or Tunisia, put your client follow-up in order with a CRM, or launch a project from scratch. Tell him where you stand.",
+      "lien": "mail"
+    }
+  ]
+}

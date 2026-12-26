@@ -5,6 +5,7 @@ import './style.css';
 import { initScene } from './scene.js';
 import { initGuide } from './guide.js';
 import * as jeux from './jeux.js';
+import { initMouvement } from './mouvement.js';
 import { initMusique } from './musique.js';
 
 // défilement doux vers une position, pour les flèches seulement ; la molette et le doigt restent natifs
@@ -24,6 +25,7 @@ function allerA(y, duree = 1200) {
 for (const g of ['wheel', 'touchstart']) addEventListener(g, () => { course++; }, { passive: true });
 
 initGuide(document.querySelector('.guide'));
+initMouvement();
 initMusique(document.querySelector('.son'));
 for (const nom of ['caisse', 'paiement', 'jours', 'signature', 'galerie']) {
   document.querySelectorAll(`.${nom}`).forEach((el) => jeux[nom](el));

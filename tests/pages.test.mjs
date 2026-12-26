@@ -52,5 +52,5 @@ test('le portfolio ne vise aucune entreprise en particulier', () => {
 });
 
 test('noms de clients et mentions retirés par Yanis', () => {
-  assert.doesNotMatch(JSON.stringify([fr, en]), /belhote|m[ée]tisse|paris/i);
+  assert.doesNotMatch(JSON.stringify([fr, en]), /belhote|m[ée]tisse|paris|car.?s? ?wash/i);
 });

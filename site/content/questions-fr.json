@@ -1,0 +1,541 @@
+{
+  "titre": "Demandez-moi tout sur Yanis",
+  "note": "Réponses préparées à l'avance. Rien n'est envoyé.",
+  "champ": "Votre question",
+  "envoyer": "Envoyer",
+  "fermer": "Fermer",
+  "accueil": "Bonjour ! Posez-moi une question sur Yanis, ou choisissez-en une.",
+  "inconnu": "Ça, je ne sais pas, et je préfère ne pas inventer. Envoyez-lui la question, elle est déjà dans le message.",
+  "arabe": "مرحبًا! أجيب هنا بالفرنسية أو بالإنجليزية فقط، لكن يانيس يتكلم العربية بطلاقة. راسلوه مباشرة.",
+  "mail": "Lui écrire",
+  "cv": "Télécharger son CV",
+  "page": "Voir la page",
+  "objet": "Une question pour vous",
+  "premieres": [
+    "pourquoi",
+    "resultats",
+    "tunisie",
+    "contact"
+  ],
+  "entrees": [
+    {
+      "nom": "bonjour",
+      "mots": [
+        "bonjour",
+        "bonsoir",
+        "salut",
+        "hello",
+        "hey",
+        "coucou",
+        "slt",
+        "bjr",
+        "wesh",
+        "salam"
+      ],
+      "q": "",
+      "r": "Bonjour ! Posez-moi votre question sur Yanis : son parcours, ses résultats, ses projets, comment le joindre.",
+      "lien": ""
+    },
+    {
+      "nom": "merci",
+      "mots": [
+        "merci",
+        "thanks",
+        "super",
+        "genial",
+        "parfait",
+        "top",
+        "cool"
+      ],
+      "q": "",
+      "r": "Avec plaisir ! Le mieux maintenant, c'est de lui écrire directement.",
+      "lien": "mail"
+    },
+    {
+      "nom": "robot",
+      "mots": [
+        "qui es tu",
+        "tu es qui",
+        "t es qui",
+        "es tu une ia",
+        "tu es une ia",
+        "ton",
+        "nom",
+        "tu t appelles",
+        "robot",
+        "chatbot"
+      ],
+      "q": "Et toi, qui es-tu ?",
+      "r": "Le guide de la maison. Mes réponses sont préparées à l'avance à partir du parcours de Yanis. Si je ne sais pas, je le dis, et je vous passe son adresse.",
+      "lien": ""
+    },
+    {
+      "nom": "qui",
+      "mots": [
+        "qui est yanis",
+        "c est qui",
+        "qui est il",
+        "presente",
+        "presentation",
+        "resume",
+        "en bref yanis"
+      ],
+      "q": "Qui est Yanis ?",
+      "r": "Un commercial qui sait aussi construire. Il a commencé en magasin, fondé Carthago Management en 2023, signé 5 talents et créé les outils de son agence. Il vit à Lyon et parle français, arabe et anglais.",
+      "lien": "accueil"
+    },
+    {
+      "nom": "pourquoi",
+      "mots": [
+        "pourquoi",
+        "embauch",
+        "recrut",
+        "choisir",
+        "atout",
+        "avantage",
+        "convain",
+        "point fort",
+        "points forts",
+        "qualite",
+        "qualites",
+        "plus value",
+        "valeur ajoutee",
+        "prendre lui",
+        "difference"
+      ],
+      "q": "Pourquoi le choisir ?",
+      "r": "Parce qu'il couvre toute la chaîne : il trouve le client, il signe, il fabrique l'outil qui manque, puis il suit le client. Il a lancé l'essentiel de son agence en un mois. Et il est certifié en intelligence artificielle.",
+      "lien": "signer"
+    },
+    {
+      "nom": "resultats",
+      "mots": [
+        "resultat",
+        "chiffre",
+        "performance",
+        "chiffres",
+        "chiffre d affaires",
+        "ca",
+        "revenu",
+        "benefice",
+        "combien de clients",
+        "combien il gagne",
+        "objectif",
+        "preuve"
+      ],
+      "q": "Quels résultats ?",
+      "r": "5 talents signés, une agence dont l'essentiel a été construit en un mois, et des objectifs de rendez-vous qualifiés atteints chez Dynergie. Les montants et le nombre exact de clients restent confidentiels.",
+      "lien": "signer"
+    },
+    {
+      "nom": "parcours",
+      "mots": [
+        "parcours",
+        "experience",
+        "carriere",
+        "travaille",
+        "avant",
+        "a fait avant",
+        "metier",
+        "job",
+        "poste"
+      ],
+      "q": "Quel est son parcours ?",
+      "r": "Le commerce d'abord : Brico Dépôt, Action, Super U. Puis Carthago Management, l'agence qu'il a fondée en 2023. En mars 2025, une mission commerciale chez Dynergie. Il a aussi fait un stage de 5 mois dans l'industrie textile en Tunisie.",
+      "lien": "cv"
+    },
+    {
+      "nom": "agence",
+      "mots": [
+        "agence",
+        "carthago",
+        "management",
+        "createur",
+        "influenceur",
+        "streamer"
+      ],
+      "q": "C'est quoi, son agence ?",
+      "r": "Carthago Management accompagne des créateurs de contenu francophones. Yanis l'a fondée en 2023 et y mène tout le cycle : trouver les talents, négocier, signer, puis les faire progresser.",
+      "lien": "batir"
+    },
+    {
+      "nom": "talents",
+      "mots": [
+        "combien de talents",
+        "nombre",
+        "signe",
+        "contrat",
+        "talent"
+      ],
+      "q": "Combien de talents a-t-il signés ?",
+      "r": "Cinq. Il les a approchés, convaincus, signés, et il les accompagne. Leurs noms, c'est à lui de vous les donner.",
+      "lien": "signer"
+    },
+    {
+      "nom": "vente",
+      "mots": [
+        "vendre",
+        "vente",
+        "commercial",
+        "prospect",
+        "negoci",
+        "closing",
+        "conclure",
+        "pipeline",
+        "methode",
+        "client",
+        "fidelis",
+        "relance",
+        "b2b",
+        "vend",
+        "il vend"
+      ],
+      "q": "Comment vend-il ?",
+      "r": "Il écoute, il qualifie, il propose, il conclut, puis il revient voir le client. Il gère la prospection, le pipeline dans le CRM, la négociation et la fidélisation.",
+      "lien": "signer"
+    },
+    {
+      "nom": "ia",
+      "mots": [
+        "ia",
+        "intelligence",
+        "artificielle",
+        "certif",
+        "certificat",
+        "diplome",
+        "ai",
+        "automatis",
+        "chatgpt",
+        "make",
+        "zapier"
+      ],
+      "q": "Il s'y connaît en IA ?",
+      "r": "Oui, et c'est certifié : AI Foundation, délivré par CertiProf en novembre 2026. Il s'en sert avec Make et Zapier pour automatiser les relances et les rapports.",
+      "lien": "livrer"
+    },
+    {
+      "nom": "outils",
+      "mots": [
+        "outil",
+        "logiciel",
+        "crm",
+        "hubspot",
+        "excel",
+        "notion",
+        "technique",
+        "competence",
+        "code",
+        "coder",
+        "programm",
+        "sait il faire"
+      ],
+      "q": "Quels outils maîtrise-t-il ?",
+      "r": "Côté vente : HubSpot, Intercom, ClickUp. Côté chiffres : Excel avancé. Côté construction : Make, Zapier, des bases de PostgreSQL et du web. Il a créé le CRM de son agence.",
+      "lien": "livrer"
+    },
+    {
+      "nom": "projets",
+      "mots": [
+        "projet",
+        "realisation",
+        "site",
+        "web",
+        "application",
+        "portfolio",
+        "studio",
+        "video",
+        "conciergerie",
+        "construit",
+        "cree"
+      ],
+      "q": "Qu'a-t-il construit ?",
+      "r": "Le CRM et l'application interne de son agence, un studio vidéo en ligne, et des sites sur mesure, dont celui d'une conciergerie lyonnaise. Les captures sont sur la page Livrer.",
+      "lien": "livrer"
+    },
+    {
+      "nom": "tunisie",
+      "mots": [
+        "tunisi",
+        "tunis",
+        "carthage",
+        "maghreb",
+        "afrique",
+        "denim",
+        "textile",
+        "jean",
+        "international",
+        "export",
+        "marche"
+      ],
+      "q": "Et la Tunisie ?",
+      "r": "Il y a passé son bac, à l'International School of Carthage, et fait un stage de 5 mois dans le textile. En 2026, il a travaillé avec un associé sur la stratégie d'entrée d'un grand fabricant de denim tunisien. Il parle arabe couramment.",
+      "lien": "contact"
+    },
+    {
+      "nom": "langues",
+      "mots": [
+        "langue",
+        "parle",
+        "arabe",
+        "anglais",
+        "francais",
+        "bilingue",
+        "trilingue"
+      ],
+      "q": "Quelles langues parle-t-il ?",
+      "r": "Trois : français langue maternelle, arabe courant (C2) et anglais professionnel (B2).",
+      "lien": "contact"
+    },
+    {
+      "nom": "formation",
+      "mots": [
+        "formation",
+        "etude",
+        "ecole",
+        "bachelor",
+        "ecoris",
+        "bac",
+        "etudiant",
+        "universit"
+      ],
+      "q": "Quelle est sa formation ?",
+      "r": "Un bachelor en développement commercial et marketing à ECORIS Lyon, spécialisation management international, diplôme en février 2027. Avant ça, un bac STMG en Tunisie.",
+      "lien": "cv"
+    },
+    {
+      "nom": "dispo",
+      "mots": [
+        "disponib",
+        "quand",
+        "libre",
+        "commencer",
+        "debut",
+        "date",
+        "preavis",
+        "dispo"
+      ],
+      "q": "Est-il disponible ?",
+      "r": "Oui, il est ouvert aux propositions. Son bachelor se termine en février 2027. Pour une date précise, demandez-lui directement.",
+      "lien": "mail"
+    },
+    {
+      "nom": "contrat",
+      "mots": [
+        "contrat",
+        "cdi",
+        "cdd",
+        "alternance",
+        "freelance",
+        "stage",
+        "temps plein",
+        "temps partiel",
+        "mission"
+      ],
+      "q": "Quel type de contrat ?",
+      "r": "Un poste, une mission ou un projet à lancer : il étudie tout. Dites-lui en deux lignes ce que vous cherchez.",
+      "lien": "mail"
+    },
+    {
+      "nom": "prix",
+      "mots": [
+        "prix",
+        "tarif",
+        "salaire",
+        "cout",
+        "coute",
+        "payer",
+        "remuneration",
+        "devis",
+        "budget",
+        "pretention",
+        "facture",
+        "combien il coute",
+        "combien ca coute",
+        "il coute"
+      ],
+      "q": "Combien ça coûte ?",
+      "r": "Ça dépend du poste ou du projet, donc je ne vais pas inventer un chiffre. Décrivez-lui votre besoin, il vous répondra.",
+      "lien": "mail"
+    },
+    {
+      "nom": "lieu",
+      "mots": [
+        "lyon",
+        "habite",
+        "ou est il",
+        "ou",
+        "vit",
+        "adresse",
+        "ville",
+        "localis",
+        "mobil",
+        "teletravail",
+        "distance",
+        "permis",
+        "deplacement",
+        "remote"
+      ],
+      "q": "Où est-il basé ?",
+      "r": "À Lyon. Il a le permis et il est ouvert au télétravail. Il connaît aussi très bien la Tunisie.",
+      "lien": "contact"
+    },
+    {
+      "nom": "contact",
+      "mots": [
+        "contact",
+        "joindre",
+        "mail",
+        "email",
+        "ecrire",
+        "appeler",
+        "telephone",
+        "numero",
+        "whatsapp",
+        "linkedin",
+        "rendez",
+        "rdv",
+        "rencontrer",
+        "message",
+        "parler"
+      ],
+      "q": "Comment le joindre ?",
+      "r": "Par e-mail, c'est le plus simple : yanisbouchouka03@gmail.com. Un clic et votre message est prêt.",
+      "lien": "mail"
+    },
+    {
+      "nom": "cv",
+      "mots": [
+        "cv",
+        "curriculum",
+        "telecharger",
+        "pdf"
+      ],
+      "q": "Je peux avoir son CV ?",
+      "r": "Bien sûr, il est là, en français. La version anglaise est sur la version anglaise du site.",
+      "lien": "cv"
+    },
+    {
+      "nom": "magasin",
+      "mots": [
+        "magasin",
+        "brico",
+        "action",
+        "super",
+        "grande",
+        "distribution",
+        "caisse",
+        "commerce",
+        "boutique",
+        "rayon"
+      ],
+      "q": "Il a travaillé en magasin ?",
+      "r": "Oui : Brico Dépôt, Action, Super U. C'est là qu'il a appris le contact client. Il a aussi encadré une équipe : planning, formation, clôture de caisse.",
+      "lien": "terrain"
+    },
+    {
+      "nom": "equipe",
+      "mots": [
+        "equipe",
+        "manager",
+        "management",
+        "encadr",
+        "leadership",
+        "diriger",
+        "collegue",
+        "gerer"
+      ],
+      "q": "Sait-il gérer une équipe ?",
+      "r": "Oui. Il a géré un planning et formé des gens sur le terrain, il dirige son agence depuis 2023, et il a mené le projet Click & Vrac avec 4 associés.",
+      "lien": "batir"
+    },
+    {
+      "nom": "dynergie",
+      "mots": [
+        "dynergie",
+        "teleprospection",
+        "rendez"
+      ],
+      "q": "Et chez Dynergie ?",
+      "r": "Une mission commerciale en mars 2025 : qualification de prospects, suivi du pipeline dans le CRM, reporting quotidien. Objectifs de rendez-vous qualifiés atteints.",
+      "lien": "signer"
+    },
+    {
+      "nom": "click",
+      "mots": [
+        "click",
+        "vrac",
+        "business",
+        "plan",
+        "financ",
+        "entreprise",
+        "startup"
+      ],
+      "q": "C'est quoi, Click & Vrac ?",
+      "r": "Un projet de création d'entreprise mené pendant ses études avec 4 associés. Il en était le CEO : business plan, modèle financier Excel, site avec simulateur 3D.",
+      "lien": "batir"
+    },
+    {
+      "nom": "loisirs",
+      "mots": [
+        "loisir",
+        "passion",
+        "hobby",
+        "sport",
+        "basket",
+        "interet",
+        "temps libre",
+        "e",
+        "esport"
+      ],
+      "q": "Et en dehors du travail ?",
+      "r": "Du basket en compétition, de l'e-sport, et une vraie curiosité pour la tech et l'IA.",
+      "lien": ""
+    },
+    {
+      "nom": "defaut",
+      "mots": [
+        "defaut",
+        "faiblesse",
+        "point faible",
+        "points faibles",
+        "pire"
+      ],
+      "q": "Son point faible ?",
+      "r": "Je suis son robot, je ne suis pas objectif. Posez-lui la question de vive voix, il aime les questions directes.",
+      "lien": "mail"
+    },
+    {
+      "nom": "site",
+      "mots": [
+        "ce site",
+        "fait le site",
+        "fait ce site",
+        "site",
+        "fait",
+        "animation",
+        "3d",
+        "musique"
+      ],
+      "q": "Ce site, c'est quoi ?",
+      "r": "Son portfolio. Les objets et moi sommes en 3D, calculés en direct dans votre navigateur. Chaque page a sa petite expérience : une caisse, une agence à monter, un contrat à signer.",
+      "lien": "terrain"
+    },
+    {
+      "nom": "aide",
+      "mots": [
+        "avez vous besoin",
+        "peut il m aider",
+        "aider",
+        "service",
+        "collabor",
+        "travailler",
+        "ensemble",
+        "proposer",
+        "m aider"
+      ],
+      "q": "Que peut-il faire pour moi ?",
+      "r": "Vendre votre produit, ouvrir un marché en France ou en Tunisie, remettre votre suivi client en ordre avec un CRM, ou lancer un projet de zéro. Dites-lui où vous en êtes.",
+      "lien": "mail"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "meta": {
     "titre": "Yanis Bouchouka, sales",
-    "description": "Yanis Bouchouka's portfolio: the shop floor, an agency built in one month, deals closed. Salesperson and agency founder, based in Lyon.",
+    "description": "Yanis Bouchouka, salesperson and agency founder. He prospects, he closes, he builds the tools. Lyon and Tunisia, three languages, AI certified.",
     "langue_autre": "FR",
     "musique": "Music",
     "langue_autre_label": "Version française",
@@ -17,7 +17,8 @@
     "ticket_total": "Total",
     "ticket_merci": "Thank you for visiting",
     "defiler_touches": ", or use the arrow keys",
-    "guide": "The guide"
+    "guide": "The guide",
+    "guide_question": "Any question?"
   },
   "nav": {
     "accueil": "Home",
@@ -73,28 +74,52 @@
       "The same film, cut for phones"
     ],
     "contact_titre": "A card, a terminal, a receipt.",
-    "contact_aide": "Use the card: the receipt prints everything you need to reach me."
+    "contact_aide": "Use the card: the receipt prints everything you need to reach me.",
+    "raisons_titre": "Four reasons to pick me.",
+    "raisons": [
+      [
+        "I close.",
+        "Prospecting, meetings, negotiation, contract. I run the sale from the first message to the signature.",
+        "signer"
+      ],
+      [
+        "I build.",
+        "An agency, its CRM, its internal app, websites. When a tool is missing, I make it.",
+        "livrer"
+      ],
+      [
+        "I am AI certified.",
+        "AI Foundation, CertiProf, November 2026. I automate follow-ups and reports to spend more time with clients.",
+        "batir"
+      ],
+      [
+        "I work on both shores.",
+        "Lyon and Tunisia. French, Arabic, English. I worked on the sales strategy for a major Tunisian denim manufacturer.",
+        "contact"
+      ]
+    ],
+    "fin_titre": "Shall we talk?"
   },
   "pages": {
     "accueil": {
       "titre": "I know the counter. From both sides.",
-      "sous": "Yanis Bouchouka, salesperson and agency founder",
+      "sous": "Yanis Bouchouka. I prospect, I close, I build.",
       "diapos": [
         [
           "First, the shop floor.",
-          "Brico Dépôt, Action, Super U, then team lead at Car's Wash 69."
+          "Brico Dépôt, Action, Super U. Face to face with customers, every day."
         ],
         [
           "Then, my own agency.",
-          "Carthago Management. Most of it built in one month."
+          "Carthago Management, founded in 2023. Most of it built in one month."
         ],
         [
           "5 talents signed.",
-          "Prospect, pitch, negotiate, close."
+          "Found, convinced, then supported."
         ],
         [
           "The next sale, with you.",
-          "A product to sell, a team to join, a project to launch."
+          "A product to sell, a market to open, a team to join."
         ]
       ]
     },
@@ -107,8 +132,8 @@
           "That's where I learned to deal with customers."
         ],
         [
-          "Every day, the till has to balance.",
-          "Team lead at Car's Wash 69: customer payments and daily cash reconciliation."
+          "A team has to be trained.",
+          "Scheduling, training, payments, cash reconciliation: I have led people too."
         ],
         [
           "I learned to sell by watching people buy.",
@@ -129,6 +154,10 @@
           "An offer, contracts, tools and the first talents."
         ],
         [
+          "A project needs numbers.",
+          "Click & Vrac, a capstone run with 4 co-founders: business plan, financial model, website with a 3D simulator."
+        ],
+        [
           "Projects launch at that speed.",
           ""
         ]
@@ -143,12 +172,16 @@
           "Each one trusted me with part of their career."
         ],
         [
-          "Listen. Reassure. Close.",
-          "Then come back to the client."
+          "Targets met.",
+          "At Dynergie: prospects qualified, CRM up to date, follow-ups kept, meetings booked."
         ],
         [
-          "A pipeline, every day.",
-          "At Dynergie: qualified prospects and daily CRM follow-up."
+          "Close, then keep.",
+          "Regular reviews, early signs of churn spotted, new offers at the right time."
+        ],
+        [
+          "Listen. Reassure. Close.",
+          "Then come back to the client."
         ]
       ]
     },
@@ -158,7 +191,7 @@
       "diapos": [
         [
           "A CRM.",
-          "Every talent, every contact, every deal in one place."
+          "Every talent, every contact, every deal in one place. Follow-ups go out on their own."
         ],
         [
           "An online video studio.",
@@ -167,6 +200,10 @@
         [
           "Custom websites.",
           "Including one for a concierge company in Lyon."
+        ],
+        [
+          "AI certified.",
+          "AI Foundation, CertiProf, 2026. AI that serves the sale, not the other way round."
         ]
       ]
     },
@@ -177,6 +214,10 @@
         [
           "French. Arabic. English.",
           "Three languages to understand each other."
+        ],
+        [
+          "Lyon. Tunisia. And in between.",
+          "Based in Lyon, schooled in Tunisia, with an agency present in both countries."
         ]
       ],
       "ticket": [
@@ -197,8 +238,16 @@
           "Bachelor ECORIS, February 2027"
         ],
         [
+          "Certified",
+          "AI, CertiProf 2026"
+        ],
+        [
           "Based in",
           "Lyon"
+        ],
+        [
+          "Markets",
+          "France and Tunisia"
         ]
       ],
       "total": "Available"
@@ -206,12 +255,12 @@
   },
   "guide": {
     "accueil": [
-      "Hello! Shall I show you around?",
+      "Hello! Any question? Click on me.",
       "We start on the shop floor.",
       "And this is his agency.",
       "Five talents, one team.",
       "The next part is with you.",
-      "Pick a door, I'll follow.",
+      "Ask me why him.",
       ""
     ],
     "terrain": [
@@ -227,11 +276,13 @@
       "",
       "",
       "",
+      "",
       "Slide through the days.",
       "Shall we go on?"
     ],
     "signer": [
       "Got a pen?",
+      "",
       "",
       "",
       "",
@@ -243,11 +294,13 @@
       "",
       "",
       "",
+      "",
       "Browse the projects.",
       "Last stop!"
     ],
     "contact": [
       "Here is where we talk.",
+      "",
       "",
       "Tap the card, the receipt prints.",
       ""
