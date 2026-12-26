@@ -2,9 +2,7 @@
   "meta": {
     "titre": "Yanis Bouchouka, sales",
     "description": "Yanis Bouchouka, salesperson and agency founder. He prospects, he closes, he builds the tools. Lyon and Tunisia, three languages, AI certified.",
-    "langue_autre": "FR",
     "musique": "Music",
-    "langue_autre_label": "Version française",
     "defiler": "Scroll",
     "suivant": "Up next",
     "menu": "Contents",
@@ -18,7 +16,8 @@
     "ticket_merci": "Thank you for visiting",
     "defiler_touches": ", or use the arrow keys",
     "guide": "The guide",
-    "guide_question": "Any question?"
+    "guide_question": "Any question?",
+    "langues": "Languages"
   },
   "nav": {
     "accueil": "Home",
@@ -94,7 +93,7 @@
       ],
       [
         "I work on both shores.",
-        "Lyon and Tunisia. French, Arabic, English. I worked on the sales strategy for a major Tunisian denim manufacturer.",
+        "Lyon and Tunisia. French, English, Arabic. I worked on the sales strategy for a major Tunisian denim manufacturer.",
         "contact"
       ]
     ],
@@ -212,12 +211,12 @@
       "sous": "Yanis Bouchouka, Lyon",
       "diapos": [
         [
-          "French. Arabic. English.",
+          "French. English. Arabic.",
           "Three languages to understand each other."
         ],
         [
           "Lyon. Tunisia. And in between.",
-          "Based in Lyon, schooled in Tunisia, with an agency present in both countries."
+          "Based in Lyon, French baccalauréat from an international school abroad, an agency present in both countries."
         ]
       ],
       "ticket": [
@@ -231,7 +230,7 @@
         ],
         [
           "Languages",
-          "French, Arabic C2, English B2"
+          "French, English B2, Arabic C2"
         ],
         [
           "Education",

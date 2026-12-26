@@ -1,11 +1,12 @@
-// Génère les 12 pages (fr/en) + l'index racine à partir de site/content/*.json
+// Génère les 18 pages (fr/en/ar) + l'index racine à partir de site/content/*.json
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const PAGES = ['accueil', 'terrain', 'batir', 'signer', 'livrer', 'contact'];
-export const LANGS = ['fr', 'en'];
+export const LANGS = ['fr', 'en', 'ar'];
+const NOMS = { fr: ['FR', 'Français'], en: ['EN', 'English'], ar: ['عربي', 'العربية'] };
 
 const lire = (f) => JSON.parse(readFileSync(join(ROOT, 'site/content', f), 'utf8'));
 
@@ -93,7 +94,7 @@ function paiement(t, profil, suite = '') {
 function film(t, lang) {
   return `<section class="film" id="film" aria-label="${esc(t.film.titre)}">
     <div class="film-cadre">
-      <video playsinline muted preload="none" poster="/film/affiche.webp" data-large="/film/yanis.mp4" data-leger="/film/yanis-leger.mp4" data-haut="/film/yanis-vertical.mp4" data-affiche-haut="/film/affiche-verticale.webp">${lang === 'en' ? '<track kind="subtitles" srclang="en" label="English" src="/film/en.vtt" default>' : ''}</video>
+      <video playsinline muted preload="none" poster="/film/affiche.webp" data-large="/film/yanis.mp4?v=2" data-leger="/film/yanis-leger.mp4?v=2" data-haut="/film/yanis-vertical.mp4?v=2" data-affiche-haut="/film/affiche-verticale.webp">${lang === 'fr' ? '' : `<track kind="subtitles" srclang="${lang}" label="${NOMS[lang][1]}" src="/film/${lang}.vtt" default>`}</video>
       <button class="film-son" type="button">${esc(t.film.son)}</button>
     </div>
   </section>`;
@@ -119,7 +120,7 @@ const SCENES = {
     ${paiement(t, profil)}`,
   batir: (t) => `
     <h2>${esc(t.jeux.jours_titre)}</h2><p class="aide">${esc(t.jeux.jours_aide)}</p>
-    <div class="jours">
+    <div class="jours" dir="ltr">
       <p class="jour"><span>${esc(t.jeux.jours_jour)}</span> <b class="jour-nombre">1</b></p>
       <canvas aria-hidden="true"></canvas>
       <div class="reglette verre"><input type="range" min="1" max="30" value="1" aria-label="${esc(t.jeux.jours_aide)}"></div>
@@ -134,7 +135,7 @@ const SCENES = {
     </div>`,
   livrer: (t) => `
     <h2>${esc(t.jeux.galerie_titre)}</h2>
-    <div class="galerie">
+    <div class="galerie" dir="ltr">
       <div class="piste" tabindex="0" role="group" aria-label="${esc(t.jeux.galerie_titre)}">${PROJETS.map((n, i) => `<figure><img src="/img/projets/${n}.webp" alt="${esc(t.jeux.galerie[i])}"><figcaption>${esc(t.jeux.galerie[i])}</figcaption></figure>`).join('')}</div>
       <div class="actions"><button class="bouton verre avant" type="button" aria-label="${esc(t.jeux.galerie_avant)}">←</button><button class="bouton verre apres" type="button" aria-label="${esc(t.jeux.galerie_apres)}">→</button></div>
     </div>`,
@@ -145,23 +146,23 @@ const SCENES = {
 };
 
 export function pageHtml(lang, page, t, profil) {
-  const autre = lang === 'fr' ? 'en' : 'fr';
+  const autres = LANGS.filter((l) => l !== lang);
   const p = t.pages[page];
   const titre = page === 'accueil' ? t.meta.titre : `${t.nav[page]}, Yanis Bouchouka`;
   const suivante = PAGES[PAGES.indexOf(page) + 1];
   const nav = PAGES.map((pg) => `<a href="${url(lang, pg)}"${pg === page ? ' aria-current="page"' : ''}>${esc(t.nav[pg])}</a>`).join('');
   // une phrase longue s'écrit plus petit ; sur l'accueil, deux phrases encadrent l'objet
   const corps = (h) => ` style="--k:${Math.min(1, Math.sqrt(26 / h.length)).toFixed(3)}"`;
-  const phrases = (h) => { const m = page === 'accueil' && h.match(/^(.+?[.!?]) (.+)$/); return m ? `<span>${esc(m[1])}</span> <span>${esc(m[2])}</span>` : `<span>${esc(h)}</span>`; };
+  const phrases = (h) => { const m = page === 'accueil' && h.match(/^(.+?[.!?؟]) (.+)$/); return m ? `<span>${esc(m[1])}</span> <span>${esc(m[2])}</span>` : `<span>${esc(h)}</span>`; };
   const diapos = p.diapos.map(([h, s]) => `<div class="diapo"${corps(h)}><h2>${phrases(h)}</h2>${s ? `<p>${esc(s)}</p>` : ''}</div>`).join('\n      ');
   return `<!doctype html>
-<html lang="${lang}" class="${page} debut">
+<html lang="${lang}"${lang === 'ar' ? ' dir="rtl"' : ''} class="${page} debut">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(titre)}</title>
 ${apercu(t, profil, lang, url(lang, page), titre)}
-<link rel="alternate" hreflang="${autre}" href="${url(autre, page)}" vite-ignore>
+${autres.map((l) => `<link rel="alternate" hreflang="${l}" href="${url(l, page)}" vite-ignore>`).join('')}
 <link rel="icon" href="/favicon.svg">
 <script>document.documentElement.classList.add("js");setTimeout(function(){if(!window.scenePrete)document.documentElement.classList.remove("js")},8000)</script>
 <script type="module" src="/src/main.js"></script>
@@ -170,7 +171,7 @@ ${apercu(t, profil, lang, url(lang, page), titre)}
 <canvas class="lumiere" aria-hidden="true"></canvas>
 <header class="barre">
   <nav class="sommaire verre" data-flou="9" aria-label="${esc(t.meta.menu)}">${nav}</nav>
-  <a class="langue verre" data-flou="9" href="${url(autre, page)}" hreflang="${autre}" lang="${autre}" aria-label="${esc(t.meta.langue_autre_label)}">${esc(t.meta.langue_autre)}</a>
+  <div class="langues verre" role="group" aria-label="${esc(t.meta.langues)}">${autres.map((l) => `<a class="langue" href="${url(l, page)}" hreflang="${l}" lang="${l}" aria-label="${NOMS[l][1]}">${NOMS[l][0]}</a>`).join('')}</div>
   <button class="son verre" data-flou="9" type="button" aria-pressed="false" aria-label="${esc(t.meta.musique)}" title="${esc(t.meta.musique)}"><i></i><i></i><i></i><i></i></button>
 </header>
 <main>
@@ -199,9 +200,9 @@ function racine(profil) {
 <html lang="fr"><head><meta charset="utf-8"><title>${esc(t.meta.titre)}</title>
 ${apercu(t, profil, 'fr', '/', t.meta.titre)}
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="alternate" hreflang="fr" href="/fr/" vite-ignore><link rel="alternate" hreflang="en" href="/en/" vite-ignore>
-<script>var l=localStorage.getItem('langue')||((navigator.language||'fr').toLowerCase().startsWith('fr')?'fr':'en');location.replace(l==='en'?'/en/':'/fr/')</script>
-</head><body style="background:#0b0d12"><p><a href="/fr/">Français</a> · <a href="/en/">English</a></p></body></html>
+<link rel="alternate" hreflang="fr" href="/fr/" vite-ignore><link rel="alternate" hreflang="en" href="/en/" vite-ignore><link rel="alternate" hreflang="ar" href="/ar/" vite-ignore>
+<script>var l=localStorage.getItem('langue')||(navigator.language||'fr').slice(0,2).toLowerCase();location.replace(l==='fr'||l==='ar'?'/'+l+'/':'/en/')</script>
+</head><body style="background:#0b0d12"><p><a href="/fr/">Français</a> · <a href="/en/">English</a> · <a href="/ar/">العربية</a></p></body></html>
 `;
 }
 
@@ -226,8 +227,7 @@ export function buildPages(outDir = join(ROOT, 'site')) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const fr = keysOf(lire('fr.json')).sort().join();
-  const en = keysOf(lire('en.json')).sort().join();
-  if (fr !== en) { console.error('fr.json et en.json n\'ont pas les mêmes clés'); process.exit(1); }
+  const cles = LANGS.map((l) => keysOf(lire(`${l}.json`)).sort().join());
+  if (new Set(cles).size > 1) { console.error('fr.json, en.json et ar.json n\'ont pas les mêmes clés'); process.exit(1); }
   console.log(`${buildPages().length} pages générées`);
 }

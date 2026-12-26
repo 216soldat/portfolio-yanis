@@ -1,4 +1,5 @@
 import '@fontsource-variable/geist/wght.css';
+import '@fontsource-variable/readex-pro/wght.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/600.css';
 import './style.css';
@@ -38,19 +39,24 @@ for (const nom of ['caisse', 'paiement', 'jours', 'signature', 'galerie']) {
 // la page courante reste visible dans la barre sur téléphone
 const nav = document.querySelector('.sommaire');
 const ici = nav?.querySelector('[aria-current]');
-if (ici) nav.scrollLeft = ici.offsetLeft - (nav.clientWidth - ici.offsetWidth) / 2;
+const centrer = () => {
+  if (!ici) return;
+  const [a, b] = [ici.getBoundingClientRect(), nav.getBoundingClientRect()];
+  nav.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2;
+};
+centrer();
+document.fonts?.ready.then(centrer); // la police change la largeur des onglets
 
 localStorage.setItem('langue', document.documentElement.lang);
-document.querySelector('.langue')?.addEventListener('click', (e) => {
-  localStorage.setItem('langue', e.currentTarget.getAttribute('hreflang'));
-});
+document.querySelectorAll('.langue').forEach((a) => a.addEventListener('click', () => localStorage.setItem('langue', a.hreflang)));
 
 // les flèches passent les diapos, comme dans une vraie présentation
 const section = document.querySelector('.keynote');
 const scene = initScene(section);
 addEventListener('keydown', (e) => {
   if (e.target.closest('input, textarea, button, a, canvas, video, .piste') || e.ctrlKey || e.metaKey || e.altKey || !scene.dedans()) return;
-  const sens = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+  const droite = document.dir === 'rtl' ? -1 : 1; // en arabe, on avance vers la gauche
+  const sens = { ArrowRight: droite, ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowLeft: -droite, ArrowUp: -1, PageUp: -1 }[e.key];
   if (!sens) return;
   e.preventDefault();
   const i = scene.index() + sens;

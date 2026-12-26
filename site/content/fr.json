@@ -2,8 +2,6 @@
   "meta": {
     "titre": "Yanis Bouchouka, commercial",
     "description": "Yanis Bouchouka, commercial et fondateur d'agence. Il prospecte, il signe, il construit les outils. Lyon et Tunisie, trois langues, certifié IA.",
-    "langue_autre": "EN",
-    "langue_autre_label": "English version",
     "defiler": "Faites défiler",
     "suivant": "La suite",
     "menu": "Sommaire",
@@ -18,7 +16,8 @@
     "ticket_merci": "Merci de votre visite",
     "defiler_touches": ", ou utilisez les flèches",
     "guide": "Le guide",
-    "guide_question": "Une question ?"
+    "guide_question": "Une question ?",
+    "langues": "Langues"
   },
   "nav": {
     "accueil": "Accueil",
@@ -94,7 +93,7 @@
       ],
       [
         "Je parle aux deux rives.",
-        "Lyon et la Tunisie. Français, arabe, anglais. J'ai travaillé la stratégie commerciale d'un grand fabricant de denim tunisien.",
+        "Lyon et la Tunisie. Français, anglais, arabe. J'ai travaillé la stratégie commerciale d'un grand fabricant de denim tunisien.",
         "contact"
       ]
     ],
@@ -212,12 +211,12 @@
       "sous": "Yanis Bouchouka, Lyon",
       "diapos": [
         [
-          "Français. Arabe. Anglais.",
+          "Français. Anglais. Arabe.",
           "Trois langues pour se comprendre."
         ],
         [
           "Lyon. La Tunisie. Et entre les deux.",
-          "Installé à Lyon, bac en Tunisie, une agence présente dans les deux pays."
+          "Installé à Lyon, bac français obtenu dans une école internationale à l'étranger, une agence présente dans les deux pays."
         ]
       ],
       "ticket": [
@@ -231,7 +230,7 @@
         ],
         [
           "Langues",
-          "Français, arabe C2, anglais B2"
+          "Français, anglais B2, arabe C2"
         ],
         [
           "Formation",

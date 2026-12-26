@@ -2,6 +2,7 @@
 import { chercher } from './questions.js';
 import fr from '../content/questions-fr.json';
 import en from '../content/questions-en.json';
+import ar from '../content/questions-ar.json';
 
 const el = (nom, classe, texte) => {
   const n = document.createElement(nom);
@@ -11,8 +12,8 @@ const el = (nom, classe, texte) => {
 };
 
 export function initDiscussion({ cv, bouton, geste }) {
-  const ici = document.documentElement.lang === 'en' ? 'en' : 'fr';
-  const T = { fr, en };
+  const T = { fr, en, ar };
+  const ici = T[document.documentElement.lang] ? document.documentElement.lang : 'fr';
   const t = T[ici];
   const vues = new Set();
 
@@ -71,7 +72,7 @@ export function initDiscussion({ cv, bouton, geste }) {
         b.append(i ? ' ' : '', s);
       });
     }
-    if (/[؀-ۿ]/.test(texte)) b.dir = 'rtl';
+    b.dir = /[؀-ۿ]/.test(texte) ? 'rtl' : 'ltr';
     if (suite) b.append(suite);
     fil.append(b);
     bas();
@@ -105,15 +106,15 @@ export function initDiscussion({ cv, bouton, geste }) {
     bas();
     geste('cherche');
     // la langue du visiteur, même s'il est sur l'autre version
-    const autre = ici === 'fr' ? 'en' : 'fr';
-    const a = chercher(question, t.entrees);
-    const b = chercher(question, T[autre].entrees);
-    const langue = b && b.score > (a?.score ?? 0) + 0.5 ? autre : ici;
-    const trouve = langue === ici ? a : b;
+    let langue = /[؀-ۿ]/.test(question) ? 'ar' : ici;
+    let trouve = chercher(question, T[langue].entrees);
+    for (const l of Object.keys(T)) {
+      const b = l !== langue && chercher(question, T[l].entrees);
+      if (b && b.score > (trouve?.score ?? 0) + 0.5) { langue = l; trouve = b; }
+    }
     occupe = setTimeout(() => {
       pense.remove();
-      if (/[؀-ۿ]/.test(question)) bulle('lui', t.arabe, lien(ici, 'mail', question));
-      else if (!trouve) bulle('lui', t.inconnu, lien(ici, 'mail', question));
+      if (!trouve) bulle('lui', T[langue].inconnu, lien(langue, 'mail', question));
       else {
         vues.add(trouve.entree.nom);
         bulle('lui', trouve.entree.r, trouve.entree.lien ? lien(langue, trouve.entree.lien) : null);

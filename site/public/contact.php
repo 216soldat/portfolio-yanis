@@ -13,7 +13,7 @@ if (in_array($origine, SITES, true)) header('Access-Control-Allow-Origin: ' . $o
 
 function finir($code, $etat) {
     global $json;
-    $langue = ($_POST['langue'] ?? '') === 'en' ? 'en' : 'fr';
+    $langue = in_array($_POST['langue'] ?? '', ['en', 'ar'], true) ? $_POST['langue'] : 'fr';
     if ($json) {
         http_response_code($code);
         header('Content-Type: application/json; charset=utf-8');

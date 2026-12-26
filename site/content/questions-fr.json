@@ -6,11 +6,9 @@
   "fermer": "Fermer",
   "accueil": "Bonjour ! Posez-moi une question sur Yanis, ou choisissez-en une.",
   "inconnu": "Ça, je ne sais pas, et je préfère ne pas inventer. Envoyez-lui la question, elle est déjà dans le formulaire.",
-  "arabe": "مرحبًا! أجيب هنا بالفرنسية أو بالإنجليزية فقط، لكن يانيس يتكلم العربية بطلاقة. راسلوه مباشرة.",
   "mail": "Lui écrire",
   "cv": "Télécharger son CV",
   "page": "Voir la page",
-  "objet": "Une question pour vous",
   "premieres": [
     "pourquoi",
     "resultats",
@@ -81,7 +79,7 @@
         "en bref yanis"
       ],
       "q": "Qui est Yanis ?",
-      "r": "Un commercial qui sait aussi construire. Il a commencé en magasin, fondé Carthago Management en 2023, signé 5 talents et créé les outils de son agence. Il vit à Lyon et parle français, arabe et anglais.",
+      "r": "Un commercial qui sait aussi construire. Il a commencé en magasin, fondé Carthago Management en 2023, signé 5 talents et créé les outils de son agence. Il vit à Lyon et parle français, anglais et arabe.",
       "lien": "accueil"
     },
     {
@@ -268,7 +266,7 @@
         "marche"
       ],
       "q": "Et la Tunisie ?",
-      "r": "Il y a passé son bac, à l'International School of Carthage, et fait un stage de 5 mois dans le textile. En 2026, il a travaillé avec un associé sur la stratégie d'entrée d'un grand fabricant de denim tunisien. Il parle arabe couramment.",
+      "r": "Il y a étudié dans une école internationale et fait un stage de 5 mois dans le textile. En 2026, il a travaillé avec un associé sur la stratégie d'entrée d'un grand fabricant de denim tunisien. Il parle arabe couramment.",
       "lien": "contact"
     },
     {
@@ -283,7 +281,7 @@
         "trilingue"
       ],
       "q": "Quelles langues parle-t-il ?",
-      "r": "Trois : français langue maternelle, arabe courant (C2) et anglais professionnel (B2).",
+      "r": "Trois : français langue maternelle, anglais professionnel (B2) et arabe courant (C2).",
       "lien": "contact"
     },
     {
@@ -299,7 +297,7 @@
         "universit"
       ],
       "q": "Quelle est sa formation ?",
-      "r": "Un bachelor en développement commercial et marketing à ECORIS Lyon, spécialisation management international, diplôme en février 2027. Avant ça, un bac STMG en Tunisie.",
+      "r": "Un bachelor en développement commercial et marketing à ECORIS Lyon, spécialisation management international, diplôme en février 2027. Avant ça, un bac français obtenu dans une école internationale à l'étranger.",
       "lien": "cv"
     },
     {
