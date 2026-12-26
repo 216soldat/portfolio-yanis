@@ -1,0 +1,7 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "portfolio-yanis",
+  "compatibility_date": "2026-12-17",
+  // site statique : Cloudflare publie le dossier construit par « npm run build »
+  "assets": { "directory": "./dist" }
+}

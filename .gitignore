@@ -1,6 +1,7 @@
 node_modules
 dist
 .vercel
+.wrangler
 .env*
 
 # pages générées par scripts/pages.mjs

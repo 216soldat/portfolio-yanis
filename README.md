@@ -7,4 +7,4 @@ Site bilingue (français, anglais), Vite et WebGL.
     npm test
     npm run build   # résultat dans dist/
 
-Les textes sont dans `site/content/`. Vercel lit `vercel.json` et publie à chaque envoi sur `main`.
+Les textes sont dans `site/content/`. Cloudflare lit `wrangler.jsonc` et publie à chaque envoi sur `main`.
