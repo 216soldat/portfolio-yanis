@@ -4,6 +4,7 @@
 // pour révéler la diapo suivante.
 
 import { initTuiles } from './tuiles.js';
+import { rgb } from './couleur.js';
 
 const POLICE = '"Geist Variable", system-ui, sans-serif';
 
@@ -81,7 +82,6 @@ void main() {
   gl_FragColor = vec4(col, 1.);
 }`;
 
-const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const doux = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // coupe le texte en lignes de longueurs proches
