@@ -32,7 +32,7 @@ void main() {
 const FRAG = `
 precision highp float;
 uniform vec2 R, M, G;
-uniform float rM, rG, zoom, passe, decale, textes, clair;
+uniform float rM, rG, zoom, passe, decale, textes, clair, lisse;
 uniform vec3 encre;
 uniform sampler2D A, B, S, P;
 
@@ -44,7 +44,9 @@ vec3 fond(vec2 p, float dedans) {
     if (dedans > .5) a = mix(a, texture2D(B, u).a, passe);
     c = mix(c, encre, a * textes);
   }
-  vec4 o = texture2D(P, v);
+  // quatre lectures décalées : les contours du personnage sont lissés
+  vec2 k = vec2(.42, .16) / R, j = vec2(-.16, .42) / R;
+  vec4 o = lisse > .5 ? (texture2D(P, v + k) + texture2D(P, v - k) + texture2D(P, v + j) + texture2D(P, v - j)) * .25 : texture2D(P, v);
   return c * (1. - o.a) + o.rgb;
 }
 float goutte(vec2 p) {
@@ -302,12 +304,15 @@ async function monter(section, canvas, signal) {
   const regime = (() => { try { return JSON.parse(sessionStorage.getItem('regime')); } catch { return null; } })() || {};
   let qualite = Math.min(devicePixelRatio || 1, 1.5, regime.qualite || 9);
   racine.classList.toggle('leger', !!regime.leger);
+  // le personnage est dessiné plus grand que l'écran puis réduit : contours nets
+  let finesse = regime.finesse || Math.max(1, 1.6 / qualite);
   function alleger() {
-    if (qualite > 1) qualite = Math.max(1, qualite * 0.8);
+    if (finesse > 1) finesse = 1;
+    else if (qualite > 1) qualite = Math.max(1, qualite * 0.8);
     else if (!racine.classList.contains('leger')) racine.classList.add('leger');
     else if (qualite > 0.5) qualite *= 0.8;
     else return;
-    try { sessionStorage.setItem('regime', JSON.stringify({ qualite, leger: racine.classList.contains('leger') })); } catch { /* navigation privée */ }
+    try { sessionStorage.setItem('regime', JSON.stringify({ qualite, finesse, leger: racine.classList.contains('leger') })); } catch { /* navigation privée */ }
     tailler();
   }
 
@@ -318,7 +323,7 @@ async function monter(section, canvas, signal) {
     canvas.width = Math.round(w * qualite);
     canvas.height = Math.round(h * qualite);
     cS.taille(canvas.width >> 1, canvas.height >> 1);
-    cP.taille(objet ? canvas.width : 1, objet ? canvas.height : 1);
+    cP.taille(objet ? Math.round(canvas.width * finesse) : 1, objet ? Math.round(canvas.height * finesse) : 1);
     if (w === W && h === H) return;
     W = w; H = h;
     for (const d of diapos) d.faite = false;
@@ -445,6 +450,7 @@ async function monter(section, canvas, signal) {
     gl.uniform1f(u.zoom, 0.8 + 0.2 * doux(0.2, 0.8, f));
     gl.uniform1f(u.passe, doux(0.24, 0.4, f));
     gl.uniform1f(u.decale, decale);
+    gl.uniform1f(u.lisse, tuiles && k === 0 ? 1 : 0);
     gl.uniform1f(u.textes, decale < 1 ? 1 : 0);
     plein();
   }

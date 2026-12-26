@@ -2,6 +2,8 @@
 // défilement pour construire l'objet suivant. Elles s'écartent sous la souris.
 
 import { battement } from './musique.js';
+import { octets } from './octets.js';
+import { initSurface, MUSCLES, PIVOTE } from './surface.js';
 import { creerHumeur } from './humeur.js';
 import modele from './modeles/tete.bin?url';
 
@@ -15,52 +17,19 @@ uniform vec2 centre, souris, regard;
 uniform vec3 tour;
 uniform vec4 mine;        // sourire, bouche ouverte, paupière gauche, paupière droite
 uniform float sourcils;
-uniform float f, T, asp, ech, H, entree, actif, visage;
+uniform float f, T, asp, ech, H, entree, actif, visage, plein;
 varying vec3 c;
 varying float ang, lib;
-vec3 pivote(vec3 v) {
-  float cy = cos(tour.x), sy = sin(tour.x), cx = cos(tour.y), sx = sin(tour.y);
-  v = vec3(v.x * cy + v.z * sy, v.y, v.z * cy - v.x * sy);
-  v = vec3(v.x, v.y * cx - v.z * sx, v.z * cx + v.y * sx);
-  float cz = cos(tour.z), sz = sin(tour.z);
-  return vec3(v.x * cz - (v.y + .5) * sz, (v.y + .5) * cz + v.x * sz - .5, v.z);
-}
-// les muscles du visage : déplace la tuile, corrige sa couleur, renvoie son étirement
+${PIVOTE}${MUSCLES}
+// déplace la tuile avec les muscles, corrige sa couleur, renvoie son étirement
 float expression(inout vec3 p, inout vec3 k) {
   float s = mine.x, o = mine.y;
-  vec3 q = p;
-  float cote = p.x < -.0145 ? -1. : 1.;
   float u = (p.x + .0145) / .169, y = p.y + .175;
-  float u2 = min(u * u, 1.6);
-  // le sourire tire les coins vers l'extérieur et vers le haut
-  float zone = exp(-pow(abs(u) / 1.65, 4.) - y * y / .0121);
-  q.x += s * zone * .040 * u;
-  // et les lèvres s'affinent en s'étirant
-  if (r < 1.5) q.y -= s * .16 * y * max(1. - u * u, 0.) * exp(-y * y / .012);
-  q.y += s * zone * (.056 * u2 - .012);
-  q.z -= s * zone * .016 * u2;
-  // les pommettes montent
-  vec2 j = vec2(abs(p.x + .005) - .265, p.y - .055);
-  float joue = exp(-dot(j, j) / .011);
-  q.y += s * joue * .020;
-  q.z += s * joue * .030;
-  k *= 1. + s * joue * .07;
-  // le pli du sourire, de l'aile du nez au coin des lèvres
+  vec3 q = muscles(p, r, y > 0. ? 1. : -1.);
   vec2 pli = vec2(abs(p.x + .0145) - mix(.225, .150, smoothstep(-.17, .0, p.y)), p.y + .075);
   k *= 1. - s * .17 * exp(-pli.x * pli.x / .00022 - pli.y * pli.y / .0042) * step(r, 1.5);
   if (r > 1.5) k = mix(k, vec3(.55, .30, .28), smoothstep(.74, .94, abs(u)));
-  // les lèvres s'écartent, la mâchoire suit
-  float arc = max(1. - u * u, 0.);
-  if (r < 1.5) {
-    if (y > 0.) q.y += o * .017 * sqrt(arc) * exp(-y * y / .006);
-    else {
-      float large = exp(-pow(abs(u) / 1.7, 4.));
-      q.y -= o * .046 * mix(sqrt(arc), large, smoothstep(.0, .13, -y)) * (1. - smoothstep(.16, .44, -y));
-    }
-  }
-  // sourcils
   vec2 b = vec2((abs(p.x) - .24) / .19, (p.y - .40) / .062);
-  q.y += sourcils * .030 * exp(-dot(b * b, b * b));
 
   // yeux : le blanc, l'iris qui suit le regard, la paupière qui descend
   float g = p.x < 0. ? -.2218 : .2304;
@@ -117,14 +86,15 @@ void main() {
   o.z += q * .3;
   lib = clamp(max(max(vol, q), 1. - i), 0., 1.);
   ang = lib * (h.z - .5) * 5. + lib * T * (h.x - .5);
-  vec3 n = pivote(normalize(mix(na.xyz, nb.xyz, e) + 1e-3));
-  // lumière principale à gauche, contre-jour froid à droite
+  vec3 n = tourne(normalize(mix(na.xyz, nb.xyz, e) + 1e-3));
+  // même lumière que la surface lisse : clé chaude à gauche, contre-jour bleu
   float l = .84 + .24 * max(dot(n, vec3(-.42, .5, .76)), 0.);
+  float ls = .30 + .86 * smoothstep(-.1, .9, dot(n, vec3(-.53, .53, .66)));
   float bord = pow(clamp(1. - n.z, 0., 1.), 2.5) * max(n.x, 0.);
-  c = mix(ka, cb, e) * l + vec3(.22, .36, .7) * bord * .22;
+  c = mix(ka, cb, e) * mix(l, ls, visage * (1. - e)) + vec3(.12, .42, .85) * bord * mix(.22, .9, visage * (1. - e));
   float vue = smoothstep(-.12, .02, n.z);
-  gl_Position = vec4(p.x / asp, p.y, clamp(-o.z * .3, -.95, .95), 1.);
-  gl_PointSize = mix(a.w * etire, b.w, e) * ech * H * .5 * mix(2.1, 1.05 + .5 * h.w, lib) * max(vue, lib);
+  gl_Position = vec4(p.x / asp, p.y, clamp(-o.z * .3 + .006 * visage, -.95, .95), 1.);
+  gl_PointSize = mix(a.w * etire, b.w, e) * ech * H * .5 * mix(2.1, 1.05 + .5 * h.w, lib) * max(vue, lib) * mix(1., smoothstep(.0, .25, lib), plein);
 }`;
 
 const FS = `
@@ -252,10 +222,7 @@ function objet(nom, max) {
 
 // tête en volume, reconstruite depuis trois selfies (format : voir scripts/tete/tete.py)
 async function tete() {
-  const lire = async () => { const r = await fetch(modele); if (!r.ok) throw new Error('tete.bin'); return r.arrayBuffer(); };
-  let o = new Uint8Array(await lire().catch(() => new Promise((ok) => setTimeout(ok, 800)).then(lire)));
-  // certains serveurs décompressent déjà le fichier
-  if (o[0] === 0x1f && o[1] === 0x8b) o = new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const o = await octets(modele);
   const n = o.length / 15;
   const l = new Uint8Array(n * OCTETS);
   const p = new Int16Array(l.buffer);
@@ -328,12 +295,18 @@ export async function initTuiles(gl, programme, noms) {
   const humeur = noms[0] === 'tete' ? creerHumeur() : null;
   let place = null;
   let proche = false;
+  // la surface lisse arrive ensuite ; sans elle, les tuiles suffisent
+  let surface = null;
+  let vu = 0;
+  let elan = 0;
+  if (humeur) initSurface(gl, programme).then((x) => { surface = x; }).catch((e) => console.warn('surface', e));
   return {
     proche: () => proche,
     // un clic sur la tête la fait rire ou cligner de l'œil
     toucher([x, y]) {
       if (!humeur || !place || Math.hypot(x, (y - place.cy) * 0.8) > place.ech * 0.75) return false;
       humeur.toucher();
+      elan = 1;
       return true;
     },
     dessiner({ k, f, s0, asp, decale, w, h, souris, vise, dt }) {
@@ -351,6 +324,11 @@ export async function initTuiles(gl, programme, noms) {
       proche = !!(place && vise && Math.hypot(vise[0], vise[1] - cy) < ech * 0.7);
       const m = humeur?.avance({ s: s0 - depart, dt, cap, proche });
       
+      // la surface se forme une fois les tuiles en place, et se défait dès qu'on défile
+      if (surface && entree >= 1) vu = Math.min(1, vu + dt / 0.9);
+      const reste = k === 0 ? vu * Math.max(0, 1 - Math.max(0, f - 0.09) / 0.17) : 0;
+      elan *= Math.exp(-dt * 2.5);
+      const pose = [tour[0], tour[1] + (m?.hoche || 0) + (k === 0 ? battement() * 0.03 : 0), m?.penche || 0];
       const A = forme(Math.min(noms.length - 1, k));
       const B = forme(Math.min(noms.length - 1, k + 1));
       gl.clearColor(0, 0, 0, 0);
@@ -363,7 +341,7 @@ export async function initTuiles(gl, programme, noms) {
       const u = prog.u;
       gl.uniform2f(u.centre, 0, cy + decale * 2);
       gl.uniform2fv(u.souris, souris);
-      gl.uniform3f(u.tour, tour[0], tour[1] + (m?.hoche || 0) + (k === 0 ? battement() * 0.03 : 0), m?.penche || 0);
+      gl.uniform3f(u.tour, ...pose);
       if (m) { gl.uniform4fv(u.mine, m.mine); gl.uniform2fv(u.regard, m.regard); gl.uniform1f(u.sourcils, m.sourcils); }
       gl.uniform1f(u.visage, m && k === 0 ? 1 : 0);
       gl.uniform1f(u.f, Math.min(1, Math.max(0, (f - 0.12) / 0.76)));
@@ -373,9 +351,12 @@ export async function initTuiles(gl, programme, noms) {
       gl.uniform1f(u.H, h);
       gl.uniform1f(u.entree, entree);
       gl.uniform1f(u.actif, actif);
-      gl.drawArrays(gl.POINTS, 0, N);
+      gl.uniform1f(u.plein, reste >= 1 ? 1 : 0);
+      // surface complète et pointeur absent : inutile de dessiner les tuiles cachées
+      if (reste < 1 || actif > 0.02) gl.drawArrays(gl.POINTS, 0, N);
       gl.disable(gl.DEPTH_TEST);
       Object.values(lieu).forEach((l) => l > 0 && gl.disableVertexAttribArray(l));
+      if (surface && m) surface.dessiner({ centre: [0, cy + decale * 2], tour: pose, mine: m.mine, regard: m.regard, sourcils: m.sourcils, souris, T: s0, asp, ech, H: h, vu: reste, actif, elan });
     },
   };
 }
