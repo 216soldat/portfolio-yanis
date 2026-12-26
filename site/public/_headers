@@ -1,0 +1,7 @@
+# Cloudflare : les fichiers de /assets changent de nom à chaque version, le navigateur peut les garder
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/img/*
+  Cache-Control: public, max-age=86400
+/musique/*
+  Cache-Control: public, max-age=86400

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { creerHumeur } from '../site/src/tuiles.js';
+import { creerHumeur } from '../site/src/humeur.js';
 
 test('la tête sourit toujours, cligne des yeux et rit quand on clique', () => {
   const h = creerHumeur();

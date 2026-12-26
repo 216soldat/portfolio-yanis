@@ -8,7 +8,7 @@ import { initVerre } from './verre.js';
 import * as jeux from './jeux.js';
 import { initMusique } from './musique.js';
 
-const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+const lenis = new Lenis({ lerp: 0.14, smoothWheel: true });
 const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
 requestAnimationFrame(raf);
 

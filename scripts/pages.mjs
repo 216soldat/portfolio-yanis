@@ -120,6 +120,7 @@ export function pageHtml(lang, page, t, profil) {
 ${apercu(t, profil, lang, url(lang, page), titre)}
 <link rel="alternate" hreflang="${autre}" href="${url(autre, page)}" vite-ignore>
 <link rel="icon" href="/favicon.svg">
+<script>document.documentElement.classList.add("gl");setTimeout(function(){if(!window.scenePrete)document.documentElement.classList.remove("gl")},8000)</script>
 <script type="module" src="/src/main.js"></script>
 </head>
 <body>

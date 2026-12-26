@@ -2,13 +2,15 @@
 // défilement pour construire l'objet suivant. Elles s'écartent sous la souris.
 
 import { battement } from './musique.js';
+import { creerHumeur } from './humeur.js';
+import modele from './modeles/tete.bin?url';
 
 const VS = `
-attribute vec4 a, b;      // x, y, z, taille
-attribute vec3 ca, cb;    // couleur
-attribute vec3 na, nb;    // orientation de la surface
+attribute vec4 pa, pb;    // x, y, z, taille
+attribute vec4 ta, tb;    // couleur, puis rôle : 0 fixe, 1 visage, 2 intérieur de la bouche
+attribute vec4 na, nb;    // orientation de la surface
 attribute vec4 h;         // hasard
-attribute float r;        // rôle : 0 fixe, 1 visage, 2 intérieur de la bouche
+float r;
 uniform vec2 centre, souris, regard;
 uniform vec3 tour;
 uniform vec4 mine;        // sourire, bouche ouverte, paupière gauche, paupière droite
@@ -88,17 +90,20 @@ float expression(inout vec3 p, inout vec3 k) {
   return 1. + .30 * clamp(s + o, 0., 1.) * exp(-pow(abs(u) / 1.9, 4.) - y * y / .03) + .6 * sourcils * exp(-dot(b, b) * .28);
 }
 void main() {
+  vec4 a = pa * 1.63835, b = pb * 1.63835;
+  vec3 ca = ta.rgb, cb = tb.rgb;
+  r = floor(ta.w * 255. + .5);
   float e = clamp(f * 1.7 - h.x * .7, 0., 1.);
   e = e * e * (3. - 2. * e);
   float vol = sin(e * 3.14159);
   float i = clamp(entree * 1.6 - h.y * .6, 0., 1.);
   i = 1. - pow(1. - i, 4.);
   vec3 dir = vec3(cos(h.z * 6.283), sin(h.z * 6.283), h.x * 2. - 1.);
-  vec3 pa = a.xyz, ka = ca;
+  vec3 ici = a.xyz, ka = ca;
   float etire = 1.;
-  if (visage > .5 && r > .5) etire = expression(pa, ka);
+  if (visage > .5 && r > .5) etire = expression(ici, ka);
   if (r > 1.5) etire *= smoothstep(.02, .12, mine.y);
-  vec3 o = mix(pa, b.xyz, e) + dir * vol * (.12 + .55 * h.w) + vec3(-dir.y, dir.x, 0.) * vol * .2;
+  vec3 o = mix(ici, b.xyz, e) + dir * vol * (.12 + .55 * h.w) + vec3(-dir.y, dir.x, 0.) * vol * .2;
   o = mix(dir * (1.1 + h.w) + o * .3, o, i);
   o = pivote(o);
   o.xy *= 1. / (1. - o.z * .16);
@@ -112,7 +117,7 @@ void main() {
   o.z += q * .3;
   lib = clamp(max(max(vol, q), 1. - i), 0., 1.);
   ang = lib * (h.z - .5) * 5. + lib * T * (h.x - .5);
-  vec3 n = pivote(normalize(mix(na, nb, e) + 1e-3));
+  vec3 n = pivote(normalize(mix(na.xyz, nb.xyz, e) + 1e-3));
   // lumière principale à gauche, contre-jour froid à droite
   float l = .84 + .24 * max(dot(n, vec3(-.42, .5, .76)), 0.);
   float bord = pow(clamp(1. - n.z, 0., 1.), 2.5) * max(n.x, 0.);
@@ -213,6 +218,11 @@ const DESSINS = {
   },
 };
 
+// Une tuile tient sur 16 octets, envoyés tels quels à la carte graphique :
+// x, y, z, taille en 1/20000 (int16), orientation (3 x int8, 1 vide), couleur et rôle (4 x uint8)
+const OCTETS = 16;
+const PAS = 20000;
+
 // objet dessiné : une grille de cellules, la plus fine qui tient dans `max` tuiles
 function objet(nom, max) {
   const c = document.createElement('canvas');
@@ -222,127 +232,95 @@ function objet(nom, max) {
     x.scale(g / G, g / G);
     DESSINS[nom](x);
     const d = x.getImageData(0, 0, g, g).data;
-    const l = [];
-    for (let i = 0; i < g * g; i++) {
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] >= 128) n++;
+    if (n > max) continue;
+    const l = new Uint8Array(n * OCTETS);
+    const p = new Int16Array(l.buffer);
+    for (let i = 0, k = 0; i < g * g; i++) {
       if (d[i * 4 + 3] < 128) continue;
-      l.push([((i % g) + 0.5) / g * 2 - 1, 1 - ((Math.floor(i / g) + 0.5) / g) * 2, 0, 2 / g, d[i * 4] / 255, d[i * 4 + 1] / 255, d[i * 4 + 2] / 255, 0, 0, 1]);
+      p[k * 8] = (((i % g) + 0.5) / g * 2 - 1) * PAS;
+      p[k * 8 + 1] = (1 - ((Math.floor(i / g) + 0.5) / g) * 2) * PAS;
+      p[k * 8 + 3] = (2 / g) * PAS;
+      l[k * OCTETS + 10] = 127;
+      l.set(d.subarray(i * 4, i * 4 + 3), k * OCTETS + 12);
+      k++;
     }
-    if (l.length <= max) return l;
+    return l;
   }
 }
 
-// tête en volume, reconstruite depuis trois selfies :
-// 14 octets par tuile, position (3 x int16), orientation (3 x int8), couleur (3 x uint8),
-// rôle (uint8, voir l'attribut r) et côté en dix-millièmes (uint8)
-const ZOOM = 1.02;
+// tête en volume, reconstruite depuis trois selfies (format : voir scripts/tete/tete.py)
 async function tete() {
-  const r = await fetch('/models/tete.bin');
-  if (!r.ok) throw new Error('tete.bin');
-  const v = new DataView(await r.arrayBuffer());
-  const l = [];
-  for (let i = 0; i + 14 <= v.byteLength; i += 14) {
-    const p = [0, 2, 4].map((k) => (v.getInt16(i + k, true) / 20000) * ZOOM);
-    const n = [6, 7, 8].map((k) => v.getInt8(i + k) / 127);
-    const c = [9, 10, 11].map((k) => v.getUint8(i + k) / 255);
-    l.push([p[0], p[1] + 0.02, p[2], (v.getUint8(i + 13) / 1e4) * ZOOM, ...c, ...n, v.getUint8(i + 12)]);
-  }
+  const lire = async () => { const r = await fetch(modele); if (!r.ok) throw new Error('tete.bin'); return r.arrayBuffer(); };
+  let o = new Uint8Array(await lire().catch(() => new Promise((ok) => setTimeout(ok, 800)).then(lire)));
+  // certains serveurs décompressent déjà le fichier
+  if (o[0] === 0x1f && o[1] === 0x8b) o = new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const n = o.length / 15;
+  const l = new Uint8Array(n * OCTETS);
+  const p = new Int16Array(l.buffer);
+  for (let k = 0; k < 4; k++) for (let i = 0, v = 0; i < n; i++) { v += o[k * 2 * n + i] | (o[(k * 2 + 1) * n + i] << 8); p[i * 8 + k] = v; }
+  for (let k = 0; k < 7; k++) for (let i = 0, v = 0, d = k < 3 ? 8 + k : 9 + k; i < n; i++) { v += o[(8 + k) * n + i]; l[i * OCTETS + d] = v; }
   return l;
 }
 
-// l'humeur de la tête : un grand sourire à l'arrivée, puis elle vit toute seule
-export function creerHumeur(hasard = Math.random) {
-  const mine = [0.25, 0, 0, 0];
-  const regard = [0, 0];
-  let sourcils = 0;
-  let clin = 3.2; // prochain battement de paupières
-  let scene = { nom: 'salut', debut: 1.9, duree: 2.8 };
-  let suivante = 9;
-  let rang = 0;
-  let s = 0;
-  const cloche = (x) => (x <= 0 || x >= 1 ? 0 : Math.min(1, Math.min(x, 1 - x) * 4.5));
-  const doux = (x) => x * x * (3 - 2 * x);
-  return {
-    toucher() {
-      scene = { nom: rang++ % 2 ? 'clin' : 'rire', debut: s, duree: rang % 2 ? 1.9 : 1.6 };
-      suivante = s + 7;
-    },
-    avance({ s: maintenant, dt, cap, proche }) {
-      s = maintenant;
-      if (s > suivante) {
-        scene = { nom: ['clin', 'salut', 'curieux'][Math.floor(hasard() * 3)], debut: s, duree: 2.2 };
-        suivante = s + 7 + hasard() * 5;
-      }
-      const x = (s - scene.debut) / scene.duree;
-      const e = doux(cloche(x));
-      const nom = scene.nom;
-      const but = [
-        Math.max(0.8 + 0.1 * Math.sin(s * 0.7), proche ? 1 : 0, e * (nom === 'curieux' ? 0.5 : 1)),
-        Math.max(proche ? 0.7 : 0.3 + 0.08 * Math.sin(s * 0.7 + 1), e * { salut: 0.85, rire: 1, clin: 0.35, curieux: 0 }[nom]),
-      ];
-      if (nom === 'rire') but[1] *= 0.8 + 0.2 * Math.sin(s * 17);
-      const v = 1 - Math.exp(-dt * 9);
-      mine[0] += (but[0] - mine[0]) * v;
-      mine[1] += (but[1] - mine[1]) * v;
-      // battement : fermeture vive, ouverture plus lente
-      if (s > clin + 0.24) { clin = s + (hasard() < 0.18 ? 0.12 : 2 + hasard() * 3); }
-      const c = s - clin;
-      const bat = c < 0 ? 0 : c < 0.08 ? c / 0.08 : Math.max(0, 1 - (c - 0.08) / 0.16);
-      const oeil = nom === 'clin' ? doux(Math.min(1, cloche(x) * 1.4)) : 0;
-      const plisse = nom === 'rire' ? e * 0.14 : mine[1] * 0.04;
-      mine[2] = Math.max(bat, plisse);
-      mine[3] = Math.max(bat, plisse, oeil);
-      const leve = Math.max(e * { salut: 1, rire: 0.6, clin: 0.35, curieux: 1 }[nom], proche ? 0.5 : 0);
-      sourcils += (leve - sourcils) * v;
-      const w = 1 - Math.exp(-dt * 12);
-      regard[0] += (Math.max(-1, Math.min(1, cap[0] * 2.1)) - regard[0]) * w;
-      regard[1] += (Math.max(-1, Math.min(1, -cap[1] * 4)) - regard[1]) * w;
-      return {
-        mine, regard, sourcils,
-        penche: Math.sin(s * 0.63) * 0.018 + e * { salut: 0.05, rire: -0.03, clin: -0.07, curieux: 0.08 }[nom],
-        hoche: nom === 'rire' ? Math.sin(s * 17) * 0.022 * e : nom === 'salut' ? Math.sin(x * 9.4) * 0.05 * e : 0,
-      };
-    },
-  };
+// de gauche à droite, avec un peu de désordre : le vol reste lisible
+function rang(l) {
+  const n = l.length / OCTETS;
+  const p = new Int16Array(l.buffer);
+  const cle = new Float64Array(n);
+  // position et numéro de la tuile dans un même nombre : le tri natif suffit
+  for (let i = 0; i < n; i++) cle[i] = Math.floor(p[i * 8] + 40000 + (Math.random() - 0.5) * 0.35 * PAS) * 131072 + i;
+  cle.sort();
+  const ordre = new Uint32Array(n);
+  for (let i = 0; i < n; i++) ordre[i] = cle[i] % 131072;
+  return ordre;
 }
 
-const CHAMPS = [['a', 'b', 0, 4], ['ca', 'cb', 4, 3], ['na', 'nb', 7, 3]];
+// attribut de la forme quittée, de la forme atteinte, type, décalage dans la tuile
+const CHAMPS = [['pa', 'pb', 'SHORT', 0], ['na', 'nb', 'BYTE', 8], ['ta', 'tb', 'UNSIGNED_BYTE', 12]];
+
+const alea = (n) => { const l = new Uint8Array(n); for (let i = 0; i < n; i += 65536) crypto.getRandomValues(l.subarray(i, i + 65536)); return l; };
 
 export async function initTuiles(gl, programme, noms) {
-  const prog = programme(gl, VS, FS);
+  const [premiere, prog] = await Promise.all([noms[0] === 'tete' ? tete() : objet(noms[0], 1e5), programme(gl, VS, FS)]);
   if (!prog) return null;
-  const premiere = noms[0] === 'tete' ? await tete() : objet(noms[0], 1e6);
-  const N = premiere.length;
-  const formes = noms.map((nom, rang) => {
-    const l = rang ? objet(nom, N) : premiere;
-    // de gauche à droite, avec un peu de désordre : le vol reste lisible
-    l.sort((p, q) => p[0] - q[0] + (Math.random() - 0.5) * 0.5);
-    const couches = Math.ceil(N / l.length);
-    const donnees = CHAMPS.map(([, , , n]) => new Float32Array(N * n));
+  const N = premiere.length / OCTETS;
+  const formes = [];
+  function forme(num) {
+    if (formes[num]) return formes[num];
+    const l = num ? objet(noms[num], N) : premiere;
+    const n = l.length / OCTETS;
+    const ordre = rang(l);
+    const couches = Math.ceil(N / n);
+    const source = new Uint32Array(l.buffer);
+    const sortie = new Uint32Array(N * 4);
+    const p = new Int16Array(sortie.buffer);
     for (let i = 0; i < N; i++) {
-      const c = Math.floor((i * l.length) / N);
-      const p = l[c];
-      CHAMPS.forEach(([, , debut, n], j) => { for (let k = 0; k < n; k++) donnees[j][i * n + k] = p[debut + k]; });
+      const c = Math.floor((i * n) / N);
+      const de = ordre[c] * 4;
+      for (let k = 0; k < 4; k++) sortie[i * 4 + k] = source[de + k];
       // les tuiles en trop donnent de l'épaisseur à l'objet
-      if (couches > 1) donnees[0][i * 4 + 2] = 0.09 - ((i - Math.ceil((c * N) / l.length)) * 0.18) / Math.max(1, couches - 1);
+      if (couches > 1) p[i * 8 + 2] = (0.09 - ((i - Math.ceil((c * N) / n)) * 0.18) / Math.max(1, couches - 1)) * PAS;
     }
-    return donnees.map((d) => {
-      const b = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, b);
-      gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
-      return b;
-    });
-  });
-  const roles = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, roles);
-  gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from(premiere, (t) => t[10] || 0), gl.STATIC_DRAW);
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, sortie, gl.STATIC_DRAW);
+    return (formes[num] = b);
+  }
+  forme(0);
+  // les objets suivants se préparent un par un, sans bloquer l'arrivée de la tête
+  let suivant = 1;
+  const preparer = () => { if (suivant < noms.length && !gl.isContextLost()) { forme(suivant++); setTimeout(preparer, 90); } };
+  setTimeout(preparer, 300);
   const hasard = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, hasard);
-  gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from({ length: N * 4 }, Math.random), gl.STATIC_DRAW);
-  const lieu = Object.fromEntries(['a', 'b', 'ca', 'cb', 'na', 'nb', 'h', 'r'].map((k) => [k, gl.getAttribLocation(prog.p, k)]));
-  const lier = (k, buf, n) => {
+  gl.bufferData(gl.ARRAY_BUFFER, alea(N * 4), gl.STATIC_DRAW);
+  const lieu = Object.fromEntries(['pa', 'pb', 'ta', 'tb', 'na', 'nb', 'h'].map((k) => [k, gl.getAttribLocation(prog.p, k)]));
+  const lier = (k, buf, type, pas, ou) => {
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.enableVertexAttribArray(lieu[k]);
-    gl.vertexAttribPointer(lieu[k], n, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribPointer(lieu[k], 4, gl[type], true, pas, ou);
   };
   let depart = 0;
   let actif = 0;
@@ -360,7 +338,7 @@ export async function initTuiles(gl, programme, noms) {
     },
     dessiner({ k, f, s0, asp, decale, w, h, souris, vise, dt }) {
       depart ||= s0;
-      const entree = Math.min(1, (s0 - depart) / 2.4);
+      const entree = Math.min(1, (s0 - depart) / 1.7);
       actif += ((vise ? 1 : 0) - actif) * Math.min(1, dt * 4);
       const etroit = asp < 0.95;
       const cy = etroit ? 0.36 : -0.04;
@@ -373,16 +351,15 @@ export async function initTuiles(gl, programme, noms) {
       proche = !!(place && vise && Math.hypot(vise[0], vise[1] - cy) < ech * 0.7);
       const m = humeur?.avance({ s: s0 - depart, dt, cap, proche });
       
-      const A = formes[Math.min(formes.length - 1, k)];
-      const B = formes[Math.min(formes.length - 1, k + 1)];
+      const A = forme(Math.min(noms.length - 1, k));
+      const B = forme(Math.min(noms.length - 1, k + 1));
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.BLEND);
       gl.enable(gl.DEPTH_TEST);
       gl.useProgram(prog.p);
-      CHAMPS.forEach(([x, y, , n], i) => { lier(x, A[i], n); lier(y, B[i], n); });
-      lier('h', hasard, 4);
-      lier('r', roles, 1);
+      CHAMPS.forEach(([x, y, type, ou]) => { lier(x, A, type, OCTETS, ou); lier(y, B, type, OCTETS, ou); });
+      lier('h', hasard, 'UNSIGNED_BYTE', 0, 0);
       const u = prog.u;
       gl.uniform2f(u.centre, 0, cy + decale * 2);
       gl.uniform2fv(u.souris, souris);

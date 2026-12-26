@@ -82,7 +82,18 @@ void main() {
   gl_FragColor = vec4(col, 1.);
 }`;
 
+const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 const doux = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+// largeur d'un texte, mesurée une seule fois puis mise à l'échelle du corps demandé
+const largeurs = new Map();
+function largeur(ctx, texte) {
+  const [, poids, corps] = ctx.font.match(/^(\d+) ([\d.]+)px/) || [];
+  if (!corps) return ctx.measureText(texte).width;
+  const cle = `${poids}|${texte}`;
+  if (!largeurs.has(cle)) largeurs.set(cle, ctx.measureText(texte).width / corps);
+  return largeurs.get(cle) * corps;
+}
 
 // coupe le texte en lignes de longueurs proches
 function lignes(ctx, texte, max) {
@@ -90,7 +101,7 @@ function lignes(ctx, texte, max) {
     const l = [''];
     for (const m of texte.split(' ')) {
       const essai = l.at(-1) ? `${l.at(-1)} ${m}` : m;
-      if (l.at(-1) && ctx.measureText(essai).width > w) l.push(m); else l[l.length - 1] = essai;
+      if (l.at(-1) && largeur(ctx, essai) > w) l.push(m); else l[l.length - 1] = essai;
     }
     return l;
   };
@@ -100,7 +111,7 @@ function lignes(ctx, texte, max) {
   for (let i = 0; i < 12; i++) {
     const w = (bas + haut) / 2;
     const l = couper(w);
-    if (l.length > base.length || l.some((x) => ctx.measureText(x).width > w)) bas = w; else haut = w;
+    if (l.length > base.length || l.some((x) => largeur(ctx, x) > w)) bas = w; else haut = w;
   }
   return couper(haut);
 }
@@ -120,7 +131,7 @@ function dessiner(canvas, W, H, ech, titre, sous, objet) {
     for (; s > 24; s *= 0.95) {
       gras(s);
       const l = lignes(c, texte, max);
-      if (l.length * s <= haut && l.every((x) => c.measureText(x).width <= max)) return [s, l];
+      if (l.length * s <= haut && l.every((x) => largeur(c, x) <= max)) return [s, l];
     }
     return [s, lignes(c, texte, max)];
   };
@@ -160,18 +171,24 @@ function dessiner(canvas, W, H, ech, titre, sous, objet) {
   bloc(l2, W / 2, y, s2 * 1.4);
 }
 
-function programme(gl, vs, fs) {
+// la carte graphique compile de son côté : on attend sans figer la page
+async function programme(gl, vs, fs) {
+  const parallele = gl.getExtension('KHR_parallel_shader_compile');
   const p = gl.createProgram();
-  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+  const morceaux = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(([type, src]) => {
     const s = gl.createShader(type);
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; }
     gl.attachShader(p, s);
-  }
+    return s;
+  });
   gl.bindAttribLocation(p, 0, 'a');
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(p)); return null; }
+  for (let i = 0; parallele && i < 400 && !gl.isContextLost() && !gl.getProgramParameter(p, parallele.COMPLETION_STATUS_KHR); i++) await attendre(8);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    if (!gl.isContextLost()) console.error(gl.getProgramInfoLog(p), ...morceaux.map((s) => gl.getShaderInfoLog(s)));
+    return null;
+  }
   return { p, u: new Proxy({}, { get: (o, k) => (o[k] ??= gl.getUniformLocation(p, k)) }) };
 }
 
@@ -194,17 +211,52 @@ function cible(gl) {
   return o;
 }
 
+// La carte graphique peut décrocher (veille, mise à jour, trop d'onglets) : la scène se remonte alors
+// toute seule sur un canevas neuf. Si rien n'y fait, la page reste lisible en texte simple.
 export async function initScene(section) {
-  const canvas = document.querySelector('.lumiere');
+  const racine = document.documentElement;
+  let scene = null;
+  let essais = 0;
+  async function lancer() {
+    const canvas = document.querySelector('.lumiere');
+    const fin = new AbortController();
+    canvas.addEventListener('webglcontextlost', async (e) => {
+      e.preventDefault();
+      fin.abort();
+      canvas.replaceWith(canvas.cloneNode());
+      await attendre(400 + 900 * essais);
+      if (essais++ < 4 && await lancer()) { setTimeout(() => { essais = 0; }, 15000); return; }
+      racine.classList.remove('gl');
+    }, { signal: fin.signal });
+    // une page quittée rend sa mémoire graphique ; au retour en arrière, elle se remonte
+    addEventListener('pagehide', (e) => { if (e.persisted) canvas.getContext('webgl')?.getExtension('WEBGL_lose_context')?.loseContext(); }, { signal: fin.signal });
+    const s = await monter(section, canvas, fin.signal).catch((e) => { console.error(e); return null; });
+    if (s && !fin.signal.aborted) scene = s;
+    return s;
+  }
+  if (!await lancer()) { racine.classList.remove('gl'); return null; }
+  window.scenePrete = true;
+  return {
+    arret: (i) => scene.arret(i), courante: () => scene.courante(), dansKeynote: () => scene.dansKeynote(), fin: () => scene.fin(),
+    get N() { return scene.N; },
+  };
+}
+
+async function monter(section, canvas, signal) {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return null;
 
   const quad = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const soie = programme(gl, VERT, SOIE);
-  const verre = programme(gl, VERT, FRAG);
-  if (!soie || !verre) return null;
+  const formes = section.dataset.objets?.split(' ');
+  const police = Promise.race([
+    Promise.all([document.fonts.load(`650 80px ${POLICE}`), document.fonts.load(`450 20px ${POLICE}`)]),
+    attendre(1500),
+  ]);
+  const arrivee = formes && initTuiles(gl, programme, formes).catch(() => null);
+  const [soie, verre] = await Promise.all([programme(gl, VERT, SOIE), programme(gl, VERT, FRAG)]);
+  if (!soie || !verre || signal.aborted) return null;
   const css = getComputedStyle(document.documentElement);
   const teinte = (k) => rgb(css.getPropertyValue(`--${k}`).trim());
   gl.useProgram(soie.p);
@@ -223,13 +275,18 @@ export async function initScene(section) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
-  const formes = section.dataset.objets?.split(' ');
-  const tuiles = formes ? await initTuiles(gl, programme, formes).catch(() => null) : null;
+  // le titre et le fond s'affichent tout de suite, les tuiles arrivent dès qu'elles sont prêtes
+  let objet = !!formes;
+  let tuiles = null;
+  let pret = false;
+  arrivee?.then((x) => {
+    tuiles = x;
+    if (x || signal.aborted) return;
+    objet = false;
+    if (pret) { W = 0; tailler(); }
+  });
 
-  await Promise.race([
-    Promise.all([document.fonts.load(`650 80px ${POLICE}`), document.fonts.load(`450 20px ${POLICE}`)]),
-    new Promise((r) => setTimeout(r, 2500)),
-  ]);
+  await police;
 
   const diapos = [...section.querySelectorAll('.diapo')].map((d) => ({
     titre: d.querySelector('h1, h2').textContent,
@@ -240,7 +297,19 @@ export async function initScene(section) {
   const brouillon = document.createElement('canvas');
   let W = 0;
   let H = 0;
-  let qualite = Math.min(devicePixelRatio || 1, 1.5);
+  // réglage trouvé sur la page précédente : une machine lente ne repart pas de zéro
+  const racine = document.documentElement;
+  const regime = (() => { try { return JSON.parse(sessionStorage.getItem('regime')); } catch { return null; } })() || {};
+  let qualite = Math.min(devicePixelRatio || 1, 1.5, regime.qualite || 9);
+  racine.classList.toggle('leger', !!regime.leger);
+  function alleger() {
+    if (qualite > 1) qualite = Math.max(1, qualite * 0.8);
+    else if (!racine.classList.contains('leger')) racine.classList.add('leger');
+    else if (qualite > 0.5) qualite *= 0.8;
+    else return;
+    try { sessionStorage.setItem('regime', JSON.stringify({ qualite, leger: racine.classList.contains('leger') })); } catch { /* navigation privée */ }
+    tailler();
+  }
 
   function tailler() {
     const w = canvas.clientWidth;
@@ -249,20 +318,30 @@ export async function initScene(section) {
     canvas.width = Math.round(w * qualite);
     canvas.height = Math.round(h * qualite);
     cS.taille(canvas.width >> 1, canvas.height >> 1);
-    cP.taille(tuiles ? canvas.width : 1, tuiles ? canvas.height : 1);
+    cP.taille(objet ? canvas.width : 1, objet ? canvas.height : 1);
     if (w === W && h === H) return;
     W = w; H = h;
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    for (const d of diapos) {
-      dessiner(brouillon, W, H, Math.min(devicePixelRatio || 1, 2), d.titre, d.sous, !!tuiles);
+    for (const d of diapos) d.faite = false;
+    peindre(diapos[0]);
+  }
+  // chaque titre est peint quand on en approche, pas tous au chargement
+  function peindre(d) {
+    if (!d.faite) {
+      d.faite = true;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      dessiner(brouillon, W, H, Math.min(devicePixelRatio || 1, 2), d.titre, d.sous, objet);
       gl.bindTexture(gl.TEXTURE_2D, d.tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, brouillon);
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
         [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     }
   }
+  pret = true;
   tailler();
-  new ResizeObserver(tailler).observe(canvas);
+  const ro = new ResizeObserver(tailler);
+  ro.observe(canvas);
+  signal.addEventListener('abort', () => ro.disconnect());
 
   // pointeur : la lentille le suit avec du poids, la gouttelette traîne derrière
   let vise = null;
@@ -270,28 +349,35 @@ export async function initScene(section) {
   addEventListener('pointermove', (e) => {
     vise = [(e.clientX * 2 - W) / H, (H - e.clientY * 2) / H];
     dernier = performance.now();
-  }, { passive: true });
+  }, { passive: true, signal });
 
   addEventListener('pointerdown', (e) => {
     if (!e.target.closest('a, button')) tuiles?.toucher([(e.clientX * 2 - W) / H, (H - e.clientY * 2) / H]);
-  }, { passive: true });
+  }, { passive: true, signal });
 
   const M = [0.7, 0.3];
   const G = [0.9, 0.1];
   let r = 0;
   let avant = performance.now();
-  let lent = 0;
-  let saute = 0;
+  let brut = avant;
+  let lent = -60; // on laisse passer le chargement avant de juger la machine
   let loupe = 1;
+  const ne = avant / 1000;
 
   function image(t) {
+    if (signal.aborted) return;
     requestAnimationFrame(image);
-    if (document.hidden) { avant = t; return; }
+    const ecart = t - brut;
+    brut = t;
+    if (document.hidden || !W) { avant = t; return; }
+    // si la machine peine, on allège l'image plutôt que la fluidité
+    lent = ecart > 23 && ecart < 400 ? lent + 1 : Math.max(Math.min(lent + 1, 0), lent - 0.5);
+    if (lent > 16) { lent = -20; alleger(); }
+    // 75 images par seconde au plus, même sur un écran 240 Hz ; 30 une fois la présentation passée
+    const passee = scrollY - section.offsetTop > section.offsetHeight;
+    if (t - avant < (passee ? 31 : 12.4)) return;
     const dt = Math.min(0.25, (t - avant) / 1000);
     avant = t;
-    // si la machine peine, on baisse la définition plutôt que la fluidité
-    lent = dt > 0.026 && dt < 0.12 ? lent + 1 : Math.max(0, lent - 1);
-    if (lent > 40 && qualite > 0.6) { qualite *= 0.8; lent = 0; tailler(); }
 
     const pas = H * 1.2;
     const y = scrollY - section.offsetTop;
@@ -304,9 +390,9 @@ export async function initScene(section) {
     const asp = W / H;
     const s0 = t / 1000;
 
-    const errance = tuiles && asp < 0.95
+    const errance = objet && asp < 0.95
       ? [Math.cos(s0 * 0.5) * asp * 0.75, 0.32 + Math.sin(s0 * 0.5) * 0.4]
-      : tuiles ? [Math.cos(s0 * 0.4) * Math.min(asp * 0.72, 1), -0.56 + Math.sin(s0 * 0.8) * 0.08]
+      : objet ? [Math.cos(s0 * 0.4) * Math.min(asp * 0.72, 1), -0.56 + Math.sin(s0 * 0.8) * 0.08]
       : [Math.sin(s0 * 0.42) * asp * 0.55, Math.sin(s0 * 0.61 + 1) * 0.42];
     const but = vise && t - dernier < 3500 ? vise : errance;
     const v = 1 - Math.exp(-dt * (4.5 - croit * 3.5));
@@ -318,12 +404,11 @@ export async function initScene(section) {
 
     // sur le visage, la lentille s'efface pour laisser voir le sourire
     loupe += ((tuiles?.proche() ? 0.45 : 1) - loupe) * (1 - Math.exp(-dt * 6));
-    const repos = (tuiles ? (asp < 0.95 ? 0.11 : 0.17) : asp < 0.8 ? 0.2 : 0.3) * doux(0, 0.2, k === 0 ? 1 : f) * (1 - doux(0.05, 0.5, decale)) * loupe;
+    const repos = (objet ? (asp < 0.95 ? 0.11 : 0.17) : asp < 0.8 ? 0.2 : 0.3) * doux(0, 0.2, k === 0 ? 1 : f) * (1 - doux(0.05, 0.5, decale)) * loupe;
     const tout = 2 * Math.hypot(asp, 1) + 0.4;
     r = repos + (tout - repos) * croit ** 1.7;
 
     document.documentElement.classList.toggle('debut', y < H * 0.12);
-    if (decale >= 1 && ++saute % 2) return; // hors keynote, 30 images par seconde suffisent
     gl.disable(gl.BLEND);
     gl.bindFramebuffer(gl.FRAMEBUFFER, cS.fb);
     gl.viewport(0, 0, cS.w, cS.h);
@@ -335,7 +420,7 @@ export async function initScene(section) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, cP.fb);
       gl.viewport(0, 0, cP.w, cP.h);
       tuiles.dessiner({ k, f, s0, asp, decale, w: cP.w, h: cP.h, souris: M, vise: vise && t - dernier < 3500 ? vise : null, dt });
-    } else if (tuiles) {
+    } else if (objet) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, cP.fb);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -343,6 +428,8 @@ export async function initScene(section) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.disable(gl.BLEND);
+    peindre(diapos[k]);
+    if (f > 0.01 || s0 - ne > 1) peindre(diapos[Math.min(N - 1, k + 1)]);
     gl.useProgram(verre.p);
     [diapos[k].tex, diapos[Math.min(N - 1, k + 1)].tex, cS.tex, cP.tex].forEach((x, i) => {
       gl.activeTexture(gl.TEXTURE0 + i);

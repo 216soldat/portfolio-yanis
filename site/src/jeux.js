@@ -79,13 +79,19 @@ export function paiement(el) {
   const recu = $('.recu', el);
   let api = null;
   let occupe = false;
-  const vu = new IntersectionObserver(async ([e]) => {
-    if (!e.isIntersecting) return;
+  // la 3D se prépare dès que la page est calme, ou plus tôt si on arrive déjà dessus
+  let lance = false;
+  const charger = async () => {
+    if (lance) return;
+    lance = true;
     vu.disconnect();
-    const { initTerminal } = await import('./terminal.js');
-    api = initTerminal(zone, () => payer());
-  }, { rootMargin: '500px' });
+    const module = () => import('./terminal.js');
+    const m = await module().catch(() => new Promise((ok) => setTimeout(ok, 1200)).then(module)).catch(() => null);
+    api = await m?.initTerminal(zone, () => payer()) || null;
+  };
+  const vu = new IntersectionObserver((l) => { if (l.at(-1).isIntersecting) charger(); }, { rootMargin: '500px' });
   vu.observe(zone);
+  setTimeout(() => (window.requestIdleCallback || setTimeout)(charger, { timeout: 2500 }), 2500);
 
   let poser;
   function payer() {
@@ -198,7 +204,7 @@ export function jours(el) {
     }
     c.globalAlpha = 1;
   }
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.35 }).observe(canvas);
+  new IntersectionObserver((l) => { visible = l.at(-1).isIntersecting; }, { threshold: 0.35 }).observe(canvas);
   afficher(1);
   requestAnimationFrame(image);
 }

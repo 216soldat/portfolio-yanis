@@ -36,6 +36,11 @@ h1, h2 { font-weight: 650; letter-spacing: -.045em; line-height: 1; margin: 0; t
     inset 0 0 18px rgb(255 255 255 / .12), 0 12px 36px rgb(0 0 0 / .16);
 }
 
+/* machine qui peine (voir alleger dans scene.js) : un verre plus simple, sans recalcul à chaque image */
+.leger .verre { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: linear-gradient(150deg, rgb(255 255 255 / .34), rgb(255 255 255 / .2) 45%, rgb(255 255 255 / .28)); }
+.leger.accueil .verre { background: linear-gradient(150deg, rgb(255 255 255 / .86), rgb(236 242 255 / .78)); }
+.leger:not(.accueil) .barre > .verre { background: color-mix(in srgb, var(--c0) 78%, white 22%); }
+
 /* ---------- barre ---------- */
 .barre { position: fixed; z-index: 20; top: max(16px, env(safe-area-inset-top)); left: 0; right: 0; display: flex; justify-content: center; gap: 8px; padding-inline: 16px; pointer-events: none; }
 .barre > * { pointer-events: auto; border-radius: 999px; }
@@ -114,7 +119,9 @@ h1, h2 { font-weight: 650; letter-spacing: -.045em; line-height: 1; margin: 0; t
 .terminal { position: relative; width: 100%; aspect-ratio: 1; touch-action: pan-y; cursor: grab; }
 .terminal canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
 .terminal-repli { width: 100%; height: 100%; object-fit: contain; }
-.terminal.actif .terminal-repli { display: none; }
+.terminal canvas { opacity: 0; }
+.terminal.actif canvas { opacity: 1; }
+.terminal.actif .terminal-repli { visibility: hidden; }
 .terminal-etat { grid-column: 1 / -1; margin: 0; font-size: 19px; font-weight: 600; }
 .paye .terminal-etat { font-size: 24px; }
 

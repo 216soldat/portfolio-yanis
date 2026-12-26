@@ -49,7 +49,7 @@ function filtrer(el) {
   const f = document.createElementNS(NS, 'filter');
   f.id = el.dataset.verre;
   for (const [k, v] of Object.entries({ x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' })) f.setAttribute(k, v);
-  f.innerHTML = `<feImage href="${carte(w, h, rayon, bord)}" x="0" y="0" width="${w}" height="${h}" result="c"/>
+  f.innerHTML = `<feImage href="${carte(Math.ceil(w / 2), Math.ceil(h / 2), rayon / 2, bord / 2)}" x="0" y="0" width="${w}" height="${h}" result="c"/>
     <feGaussianBlur in="SourceGraphic" stdDeviation="${el.dataset.flou || 2.5}" result="b"/>
     <feDisplacementMap in="b" in2="c" scale="${Math.min(90, bord * 2.6)}" xChannelSelector="R" yChannelSelector="G"/>`;
   defs.append(f);
