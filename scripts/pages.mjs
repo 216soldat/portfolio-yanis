@@ -127,6 +127,7 @@ ${apercu(t, profil, lang, url(lang, page), titre)}
 <header class="barre">
   <nav class="sommaire verre" data-flou="9" aria-label="${esc(t.meta.menu)}">${nav}</nav>
   <a class="langue verre" data-flou="9" href="${url(autre, page)}" hreflang="${autre}" lang="${autre}" aria-label="${esc(t.meta.langue_autre_label)}">${esc(t.meta.langue_autre)}</a>
+  <button class="son verre" data-flou="9" type="button" aria-pressed="false" aria-label="${esc(t.meta.musique)}" title="${esc(t.meta.musique)}"><i></i><i></i><i></i><i></i></button>
 </header>
 <main>
   <section class="keynote" style="--n:${p.diapos.length}"${page === 'accueil' ? ' data-objets="tete magasin agence talents terminal"' : ''}>

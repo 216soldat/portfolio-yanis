@@ -6,12 +6,14 @@ import Lenis from 'lenis';
 import { initScene } from './scene.js';
 import { initVerre } from './verre.js';
 import * as jeux from './jeux.js';
+import { initMusique } from './musique.js';
 
 const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
 const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
 requestAnimationFrame(raf);
 
 initVerre();
+initMusique(document.querySelector('.son'));
 for (const nom of ['caisse', 'paiement', 'jours', 'signature', 'galerie']) {
   document.querySelectorAll(`.${nom}`).forEach((el) => jeux[nom](el));
 }
