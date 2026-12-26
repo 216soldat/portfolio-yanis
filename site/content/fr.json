@@ -1,0 +1,206 @@
+{
+  "meta": {
+    "titre": "Yanis Bouchouka, commercial",
+    "description": "Portfolio de Yanis Bouchouka : le magasin, une agence montée en un mois, des signatures. Candidature Acquiring Sales Executive, marché français.",
+    "langue_autre": "EN",
+    "langue_autre_label": "English version",
+    "defiler": "Faites défiler",
+    "suivant": "La suite",
+    "menu": "Sommaire",
+    "ecrire": "M'écrire",
+    "cv": "Télécharger mon CV",
+    "terminal_ecran": "Glissez la carte sur le terminal",
+    "terminal_ok": "Paiement accepté",
+    "payer": "Payer avec la carte",
+    "ticket_entete": "Ticket",
+    "ticket_total": "Total",
+    "ticket_merci": "Merci de votre visite",
+    "defiler_touches": ", ou utilisez les flèches"
+  },
+  "nav": {
+    "accueil": "Accueil",
+    "terrain": "Le terrain",
+    "batir": "Bâtir",
+    "signer": "Signer",
+    "livrer": "Livrer",
+    "contact": "Contact"
+  },
+  "jeux": {
+    "portes_titre": "Cinq portes. Poussez-en une.",
+    "portes": [
+      "Une caisse à tenir",
+      "Une agence à monter",
+      "Un contrat à signer",
+      "Des projets à ouvrir",
+      "Un café à prévoir"
+    ],
+    "caisse_titre": "À vous de tenir la caisse.",
+    "caisse_aide": "Glissez chaque article sur le rayon rouge, ou touchez-le.",
+    "caisse_articles": [
+      "Une file qui avance",
+      "Un paiement qui passe",
+      "Une caisse juste le soir",
+      "Quelqu'un qui rappelle"
+    ],
+    "caisse_total": "Ce qu'un commerçant achète vraiment",
+    "caisse_vide": "Le ticket attend son premier article.",
+    "caisse_fin": "Tout est scanné. Il reste à encaisser.",
+    "jours_titre": "Montez l'agence vous-même.",
+    "jours_aide": "Faites glisser du jour 1 au jour 30.",
+    "jours_jour": "Jour",
+    "jours_etapes": [
+      "Une idée",
+      "Une offre",
+      "Des contrats",
+      "Des outils",
+      "Une agence"
+    ],
+    "signature_titre": "Signez ici.",
+    "signature_aide": "Au doigt ou à la souris. Votre signature reste sur votre écran, rien n'est envoyé.",
+    "signature_effacer": "Effacer",
+    "signature_valider": "Signer",
+    "signature_ok": "Signé. Vous venez de voir ma partie préférée du métier.",
+    "signature_vide": "Tracez d'abord votre signature dans le cadre.",
+    "galerie_titre": "Ouvrez, c'est livré.",
+    "galerie_avant": "Projet précédent",
+    "galerie_apres": "Projet suivant",
+    "galerie": [
+      "Le site de Carthago Management",
+      "Les offres de l'agence pour les entreprises",
+      "Un film produit par le studio vidéo",
+      "Le même film, en version téléphone",
+      "La stratégie digitale de Métisse Services"
+    ],
+    "contact_titre": "Une carte, un terminal, un ticket.",
+    "contact_aide": "Passez la carte : le ticket sort avec tout ce qu'il faut pour me joindre."
+  },
+  "pages": {
+    "accueil": {
+      "titre": "Je connais le comptoir. Des deux côtés.",
+      "sous": "Yanis Bouchouka, candidat Acquiring Sales Executive, marché français",
+      "diapos": [
+        [
+          "D'abord, le magasin.",
+          "Brico Dépôt, Action, Super U, puis chef d'équipe chez Car's Wash 69."
+        ],
+        [
+          "Ensuite, ma propre agence.",
+          "Carthago Management. L'essentiel construit en un mois."
+        ],
+        [
+          "5 talents signés.",
+          "Prospecter, présenter, négocier, conclure."
+        ],
+        [
+          "Maintenant, les commerçants français.",
+          "Avec Revolut."
+        ]
+      ]
+    },
+    "terrain": {
+      "titre": "J'ai tenu la caisse avant de la vendre.",
+      "sous": "Le commerce, vu depuis le magasin",
+      "diapos": [
+        [
+          "Brico Dépôt. Action. Super U.",
+          "J'y ai travaillé avant de vendre quoi que ce soit."
+        ],
+        [
+          "Chaque jour, la caisse doit être juste.",
+          "Chez Car's Wash 69, chef d'équipe : encaissements et clôture quotidienne."
+        ],
+        [
+          "Je ne parlerai pas du terminal. Je parlerai de la file d'attente.",
+          ""
+        ]
+      ]
+    },
+    "batir": {
+      "titre": "Une agence. 30 jours.",
+      "sous": "Carthago Management, fondée en 2023",
+      "diapos": [
+        [
+          "Jour 1, une idée.",
+          "Accompagner des créateurs de contenu."
+        ],
+        [
+          "Jour 30, une agence.",
+          "Une offre, des contrats, des outils et les premiers talents."
+        ],
+        [
+          "Un marché s'ouvre à cette vitesse.",
+          ""
+        ]
+      ]
+    },
+    "signer": {
+      "titre": "Chaque signature est une confiance.",
+      "sous": "Le cycle de vente complet, de l'approche au contrat",
+      "diapos": [
+        [
+          "5 talents.",
+          "Chacun m'a confié une partie de sa carrière."
+        ],
+        [
+          "Écouter. Rassurer. Conclure.",
+          "Puis revenir voir le client."
+        ],
+        [
+          "Un pipeline, tous les jours.",
+          "Chez Dynergie : prospects qualifiés et suivi quotidien dans le CRM."
+        ]
+      ]
+    },
+    "livrer": {
+      "titre": "Vendre, c'est promettre. Livrer, c'est garder.",
+      "sous": "Ce que j'ai construit pour mes clients",
+      "diapos": [
+        [
+          "Un CRM.",
+          "Chaque talent, chaque contact, chaque deal au même endroit."
+        ],
+        [
+          "Un studio vidéo en ligne.",
+          "Les clients y fabriquent leurs vidéos eux-mêmes."
+        ],
+        [
+          "Des sites sur mesure.",
+          "Dont celui de BELHOTE, conciergerie lyonnaise."
+        ]
+      ]
+    },
+    "contact": {
+      "titre": "On signe quand ?",
+      "sous": "Yanis Bouchouka, Lyon, ouvert à Paris",
+      "diapos": [
+        [
+          "Français. Arabe. Anglais.",
+          "Trois langues pour convaincre un commerçant."
+        ]
+      ],
+      "ticket": [
+        [
+          "Poste visé",
+          "Acquiring Sales Executive"
+        ],
+        [
+          "Marché",
+          "France"
+        ],
+        [
+          "Langues",
+          "Français, arabe C2, anglais B2"
+        ],
+        [
+          "Formation",
+          "Bachelor ECORIS, février 2027"
+        ],
+        [
+          "Basé à",
+          "Lyon, ouvert à Paris"
+        ]
+      ],
+      "total": "Disponible"
+    }
+  }
+}

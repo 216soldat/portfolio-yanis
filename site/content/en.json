@@ -1,0 +1,206 @@
+{
+  "meta": {
+    "titre": "Yanis Bouchouka, sales",
+    "description": "Yanis Bouchouka's portfolio: the shop floor, an agency built in one month, deals closed. Application for Acquiring Sales Executive, French market.",
+    "langue_autre": "FR",
+    "langue_autre_label": "Version française",
+    "defiler": "Scroll",
+    "suivant": "Up next",
+    "menu": "Contents",
+    "ecrire": "Email me",
+    "cv": "Download my CV",
+    "terminal_ecran": "Drag the card onto the terminal",
+    "terminal_ok": "Payment accepted",
+    "payer": "Pay with the card",
+    "ticket_entete": "Receipt",
+    "ticket_total": "Total",
+    "ticket_merci": "Thank you for visiting",
+    "defiler_touches": ", or use the arrow keys"
+  },
+  "nav": {
+    "accueil": "Home",
+    "terrain": "Shop floor",
+    "batir": "Building",
+    "signer": "Closing",
+    "livrer": "Delivering",
+    "contact": "Contact"
+  },
+  "jeux": {
+    "portes_titre": "Five doors. Push one.",
+    "portes": [
+      "A till to run",
+      "An agency to build",
+      "A contract to sign",
+      "Projects to open",
+      "A coffee to plan"
+    ],
+    "caisse_titre": "Your turn on the till.",
+    "caisse_aide": "Drag each item over the red beam, or tap it.",
+    "caisse_articles": [
+      "A queue that moves",
+      "A payment that goes through",
+      "A till that balances",
+      "Someone who calls back"
+    ],
+    "caisse_total": "What a merchant really buys",
+    "caisse_vide": "The receipt is waiting for its first item.",
+    "caisse_fin": "All scanned. Now take the payment.",
+    "jours_titre": "Build the agency yourself.",
+    "jours_aide": "Drag from day 1 to day 30.",
+    "jours_jour": "Day",
+    "jours_etapes": [
+      "An idea",
+      "An offer",
+      "Contracts",
+      "Tools",
+      "An agency"
+    ],
+    "signature_titre": "Sign here.",
+    "signature_aide": "With a finger or a mouse. Your signature stays on your screen, nothing is sent.",
+    "signature_effacer": "Clear",
+    "signature_valider": "Sign",
+    "signature_ok": "Signed. You have just seen my favourite part of the job.",
+    "signature_vide": "Draw your signature in the frame first.",
+    "galerie_titre": "Open it, it's delivered.",
+    "galerie_avant": "Previous project",
+    "galerie_apres": "Next project",
+    "galerie": [
+      "The Carthago Management website",
+      "The agency's services for businesses",
+      "A film made by the video studio",
+      "The same film, cut for phones",
+      "The digital strategy for Métisse Services"
+    ],
+    "contact_titre": "A card, a terminal, a receipt.",
+    "contact_aide": "Use the card: the receipt prints everything you need to reach me."
+  },
+  "pages": {
+    "accueil": {
+      "titre": "I know the counter. From both sides.",
+      "sous": "Yanis Bouchouka, applying for Acquiring Sales Executive, French market",
+      "diapos": [
+        [
+          "First, the shop floor.",
+          "Brico Dépôt, Action, Super U, then team lead at Car's Wash 69."
+        ],
+        [
+          "Then, my own agency.",
+          "Carthago Management. Most of it built in one month."
+        ],
+        [
+          "5 talents signed.",
+          "Prospect, pitch, negotiate, close."
+        ],
+        [
+          "Now, French merchants.",
+          "With Revolut."
+        ]
+      ]
+    },
+    "terrain": {
+      "titre": "I ran the till before selling it.",
+      "sous": "Retail, seen from the shop floor",
+      "diapos": [
+        [
+          "Brico Dépôt. Action. Super U.",
+          "I worked there before I sold anything."
+        ],
+        [
+          "Every day, the till has to balance.",
+          "Team lead at Car's Wash 69: customer payments and daily cash reconciliation."
+        ],
+        [
+          "I won't talk about the terminal. I'll talk about the queue.",
+          ""
+        ]
+      ]
+    },
+    "batir": {
+      "titre": "One agency. 30 days.",
+      "sous": "Carthago Management, founded in 2023",
+      "diapos": [
+        [
+          "Day 1, an idea.",
+          "Representing content creators."
+        ],
+        [
+          "Day 30, an agency.",
+          "An offer, contracts, tools and the first talents."
+        ],
+        [
+          "Markets open at that speed.",
+          ""
+        ]
+      ]
+    },
+    "signer": {
+      "titre": "Every signature is trust.",
+      "sous": "The full sales cycle, from first contact to contract",
+      "diapos": [
+        [
+          "5 talents.",
+          "Each one trusted me with part of their career."
+        ],
+        [
+          "Listen. Reassure. Close.",
+          "Then come back to the client."
+        ],
+        [
+          "A pipeline, every day.",
+          "At Dynergie: qualified prospects and daily CRM follow-up."
+        ]
+      ]
+    },
+    "livrer": {
+      "titre": "Selling is a promise. Delivering keeps the client.",
+      "sous": "What I built for my clients",
+      "diapos": [
+        [
+          "A CRM.",
+          "Every talent, every contact, every deal in one place."
+        ],
+        [
+          "An online video studio.",
+          "Clients make their own videos with it."
+        ],
+        [
+          "Custom websites.",
+          "Including one for BELHOTE, a concierge company in Lyon."
+        ]
+      ]
+    },
+    "contact": {
+      "titre": "When do we sign?",
+      "sous": "Yanis Bouchouka, Lyon, open to Paris",
+      "diapos": [
+        [
+          "French. Arabic. English.",
+          "Three languages to win a merchant over."
+        ]
+      ],
+      "ticket": [
+        [
+          "Target role",
+          "Acquiring Sales Executive"
+        ],
+        [
+          "Market",
+          "France"
+        ],
+        [
+          "Languages",
+          "French, Arabic C2, English B2"
+        ],
+        [
+          "Education",
+          "Bachelor ECORIS, February 2027"
+        ],
+        [
+          "Based in",
+          "Lyon, open to Paris"
+        ]
+      ],
+      "total": "Available"
+    }
+  }
+}

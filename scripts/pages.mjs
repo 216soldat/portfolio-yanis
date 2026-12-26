@@ -1,0 +1,171 @@
+// Génère les 12 pages (fr/en) + l'index racine à partir de site/content/*.json
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+export const PAGES = ['accueil', 'terrain', 'batir', 'signer', 'livrer', 'contact'];
+export const LANGS = ['fr', 'en'];
+
+const lire = (f) => JSON.parse(readFileSync(join(ROOT, 'site/content', f), 'utf8'));
+
+export function keysOf(obj, prefix = '') {
+  if (Array.isArray(obj)) return [prefix + '[]'];
+  if (obj && typeof obj === 'object') {
+    return Object.entries(obj).flatMap(([k, v]) => keysOf(v, prefix ? `${prefix}.${k}` : k));
+  }
+  return [prefix];
+}
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const url = (lang, page) => `/${lang}/${page === 'accueil' ? '' : page + '/'}`;
+
+const PROJETS = ['carthago', 'expertises', 'film', 'film-vertical', 'metisse'];
+
+function liens(t, lang, profil) {
+  const cv = profil[`cv_${lang}`];
+  return `<div class="actions">
+      <a class="bouton plein" href="mailto:${esc(profil.email)}">${esc(t.meta.ecrire)}</a>
+      ${cv ? `<a class="bouton verre" href="${esc(cv)}" download>${esc(t.meta.cv)}</a>` : ''}
+    </div>`;
+}
+
+function recu(t, p, lang, profil) {
+  return `<div class="recu" hidden><div class="recu-papier">
+        <p class="recu-entete">${esc(t.meta.ticket_entete)}</p>
+        ${profil.photo ? `<img class="recu-photo" src="${esc(profil.photo)}" alt="${esc(profil.nom)}" width="260" height="260">` : ''}
+        <p class="recu-nom">${esc(profil.nom)}</p>
+        <ul>${p.ticket.map(([a, b]) => `<li><span>${esc(a)}</span><b>${esc(b)}</b></li>`).join('')}</ul>
+        <p class="recu-total"><span>${esc(t.meta.ticket_total)}</span><b>${esc(p.total)}</b></p>
+        <p class="recu-liens"><a href="mailto:${esc(profil.email)}">${esc(profil.email)}</a><a href="${esc(profil[`cv_${lang}`])}" download>${esc(t.meta.cv)}</a></p>
+        <p class="recu-merci">${esc(t.meta.ticket_merci)}</p>
+      </div></div>`;
+}
+
+function paiement(t, profil, suite = '') {
+  return `<div class="paiement">
+      <div class="comptoir">
+        <button class="carte verre" type="button" aria-label="${esc(t.meta.payer)}"><i></i><span>${esc(profil.nom)}</span></button>
+        <div class="terminal" data-ecran="${esc(t.meta.terminal_ecran)}" data-ok="${esc(t.meta.terminal_ok)}"><img class="terminal-repli" src="/models/terminal.webp" alt=""></div>
+        <p class="terminal-etat" role="status">${esc(t.meta.terminal_ecran)}</p>
+      </div>
+      ${suite}
+    </div>`;
+}
+
+// L'interaction propre à chaque page
+const SCENES = {
+  accueil: (t, lang) => `
+    <h2>${esc(t.jeux.portes_titre)}</h2>
+    <div class="portes">${PAGES.slice(1).map((pg, i) => `<a class="porte ${pg}" href="${url(lang, pg)}"><span class="lueur"></span><b>${esc(t.nav[pg])}</b><small>${esc(t.jeux.portes[i])}</small></a>`).join('')}</div>`,
+  terrain: (t, lang, profil) => `
+    <h2>${esc(t.jeux.caisse_titre)}</h2><p class="aide">${esc(t.jeux.caisse_aide)}</p>
+    <div class="caisse" data-fin="${esc(t.jeux.caisse_fin)}">
+      <div class="articles">${t.jeux.caisse_articles.map((a) => `<button class="article verre" type="button">${esc(a)}</button>`).join('')}</div>
+      <div class="rayon" aria-hidden="true"></div>
+      <div class="liste verre"><b>${esc(t.jeux.caisse_total)}</b><ol class="scannes"></ol><p class="caisse-etat" role="status">${esc(t.jeux.caisse_vide)}</p></div>
+    </div>
+    ${paiement(t, profil)}`,
+  batir: (t) => `
+    <h2>${esc(t.jeux.jours_titre)}</h2><p class="aide">${esc(t.jeux.jours_aide)}</p>
+    <div class="jours">
+      <p class="jour"><span>${esc(t.jeux.jours_jour)}</span> <b class="jour-nombre">1</b></p>
+      <canvas aria-hidden="true"></canvas>
+      <div class="reglette verre"><input type="range" min="1" max="30" value="1" aria-label="${esc(t.jeux.jours_aide)}"></div>
+      <ol class="etapes">${t.jeux.jours_etapes.map((e) => `<li>${esc(e)}</li>`).join('')}</ol>
+    </div>`,
+  signer: (t) => `
+    <h2>${esc(t.jeux.signature_titre)}</h2><p class="aide">${esc(t.jeux.signature_aide)}</p>
+    <div class="signature verre" data-ok="${esc(t.jeux.signature_ok)}" data-vide="${esc(t.jeux.signature_vide)}">
+      <canvas aria-label="${esc(t.jeux.signature_titre)}"></canvas>
+      <div class="actions"><button class="bouton effacer" type="button">${esc(t.jeux.signature_effacer)}</button><button class="bouton plein valider" type="button">${esc(t.jeux.signature_valider)}</button></div>
+      <p class="signature-etat" role="status"></p>
+    </div>`,
+  livrer: (t) => `
+    <h2>${esc(t.jeux.galerie_titre)}</h2>
+    <div class="galerie">
+      <div class="piste" tabindex="0" role="group" aria-label="${esc(t.jeux.galerie_titre)}">${PROJETS.map((n, i) => `<figure><img src="/img/projets/${n}.webp" alt="${esc(t.jeux.galerie[i])}"><figcaption>${esc(t.jeux.galerie[i])}</figcaption></figure>`).join('')}</div>
+      <div class="actions"><button class="bouton verre avant" type="button" aria-label="${esc(t.jeux.galerie_avant)}">←</button><button class="bouton verre apres" type="button" aria-label="${esc(t.jeux.galerie_apres)}">→</button></div>
+    </div>`,
+  contact: (t, lang, profil) => `
+    ${liens(t, lang, profil)}
+    <h2>${esc(t.jeux.contact_titre)}</h2><p class="aide">${esc(t.jeux.contact_aide)}</p>
+    ${paiement(t, profil, recu(t, t.pages.contact, lang, profil))}`,
+};
+
+export function pageHtml(lang, page, t, profil) {
+  const autre = lang === 'fr' ? 'en' : 'fr';
+  const p = t.pages[page];
+  const suivante = PAGES[PAGES.indexOf(page) + 1];
+  const nav = PAGES.map((pg) => `<a href="${url(lang, pg)}"${pg === page ? ' aria-current="page"' : ''}>${esc(t.nav[pg])}</a>`).join('');
+  const diapos = p.diapos.map(([h, s]) => `<div class="diapo"><h2>${esc(h)}</h2>${s ? `<p>${esc(s)}</p>` : ''}</div>`).join('\n      ');
+  return `<!doctype html>
+<html lang="${lang}" class="${page} debut">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(page === 'accueil' ? t.meta.titre : `${t.nav[page]}, Yanis Bouchouka`)}</title>
+<meta name="description" content="${esc(t.meta.description)}">
+<link rel="alternate" hreflang="${autre}" href="${url(autre, page)}" vite-ignore>
+<link rel="icon" href="/favicon.svg">
+<script type="module" src="/src/main.js"></script>
+</head>
+<body>
+<canvas class="lumiere" aria-hidden="true"></canvas>
+<header class="barre">
+  <nav class="sommaire verre" data-flou="9" aria-label="${esc(t.meta.menu)}">${nav}</nav>
+  <a class="langue verre" data-flou="9" href="${url(autre, page)}" hreflang="${autre}" lang="${autre}" aria-label="${esc(t.meta.langue_autre_label)}">${esc(t.meta.langue_autre)}</a>
+</header>
+<main>
+  <section class="keynote" style="--n:${p.diapos.length}"${page === 'accueil' ? ' data-objets="tete magasin agence talents terminal"' : ''}>
+    <div class="diapos">
+      <div class="diapo"><h1>${esc(p.titre)}</h1><p>${esc(p.sous)}</p></div>
+      ${diapos}
+    </div>
+    <p class="defiler">${esc(t.meta.defiler)}<span class="touches">${esc(t.meta.defiler_touches)}</span></p>
+  </section>
+  <section class="acte">${SCENES[page](t, lang, profil)}
+  </section>
+  ${suivante ? `<a class="suite" href="${url(lang, suivante)}"><small>${esc(t.meta.suivant)}</small><span>${esc(t.nav[suivante])}</span></a>` : ''}
+</main>
+</body>
+</html>
+`;
+}
+
+function racine() {
+  return `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Yanis</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="alternate" hreflang="fr" href="/fr/" vite-ignore><link rel="alternate" hreflang="en" href="/en/" vite-ignore>
+<script>var l=localStorage.getItem('langue')||((navigator.language||'fr').toLowerCase().startsWith('fr')?'fr':'en');location.replace(l==='en'?'/en/':'/fr/')</script>
+</head><body style="background:#0b0d12"><p><a href="/fr/">Français</a> · <a href="/en/">English</a></p></body></html>
+`;
+}
+
+export function buildPages(outDir = join(ROOT, 'site')) {
+  const profil = lire('profil.json');
+  const ecrits = [];
+  for (const lang of LANGS) {
+    const t = lire(`${lang}.json`);
+    for (const page of PAGES) {
+      if (!t.pages[page]) throw new Error(`page ${page} absente de ${lang}.json`);
+      const dir = join(outDir, lang, page === 'accueil' ? '' : page);
+      mkdirSync(dir, { recursive: true });
+      const html = pageHtml(lang, page, t, profil);
+      if (/undefined|\{\{/.test(html)) throw new Error(`texte manquant dans ${lang}/${page}`);
+      writeFileSync(join(dir, 'index.html'), html);
+      ecrits.push(join(dir, 'index.html'));
+    }
+  }
+  writeFileSync(join(outDir, 'index.html'), racine());
+  ecrits.push(join(outDir, 'index.html'));
+  return ecrits;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const fr = keysOf(lire('fr.json')).sort().join();
+  const en = keysOf(lire('en.json')).sort().join();
+  if (fr !== en) { console.error('fr.json et en.json n\'ont pas les mêmes clés'); process.exit(1); }
+  console.log(`${buildPages().length} pages générées`);
+}

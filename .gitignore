@@ -1,0 +1,15 @@
+node_modules
+dist
+.vercel
+.env*
+
+# pages générées par scripts/pages.mjs
+site/fr
+site/en
+site/index.html
+
+# travail local
+blender
+docs
+scripts/tete
+.claude
