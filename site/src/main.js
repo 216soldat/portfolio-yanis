@@ -2,17 +2,28 @@ import '@fontsource-variable/geist/wght.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/600.css';
 import './style.css';
-import Lenis from 'lenis';
 import { initScene } from './scene.js';
-import { initVerre } from './verre.js';
+import { initGuide } from './guide.js';
 import * as jeux from './jeux.js';
 import { initMusique } from './musique.js';
 
-const lenis = new Lenis({ lerp: 0.14, smoothWheel: true });
-const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
-requestAnimationFrame(raf);
+// défilement doux vers une position, pour les flèches seulement ; la molette et le doigt restent natifs
+let course = 0;
+function allerA(y, duree = 1200) {
+  const de = scrollY;
+  const t0 = performance.now();
+  const id = ++course;
+  const pas = (t) => {
+    if (id !== course) return;
+    const x = Math.min(1, (t - t0) / duree);
+    scrollTo(0, de + (y - de) * (x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2));
+    if (x < 1) requestAnimationFrame(pas);
+  };
+  requestAnimationFrame(pas);
+}
+for (const g of ['wheel', 'touchstart']) addEventListener(g, () => { course++; }, { passive: true });
 
-initVerre();
+initGuide(document.querySelector('.guide'));
 initMusique(document.querySelector('.son'));
 for (const nom of ['caisse', 'paiement', 'jours', 'signature', 'galerie']) {
   document.querySelectorAll(`.${nom}`).forEach((el) => jeux[nom](el));
@@ -38,6 +49,6 @@ initScene(section).then((scene) => {
     if (!sens) return;
     e.preventDefault();
     const i = scene.courante() + sens;
-    lenis.scrollTo(i >= scene.N ? scene.fin() : scene.arret(Math.max(0, i)), { duration: 1.5 });
+    allerA(i >= scene.N ? scene.fin() : scene.arret(Math.max(0, i)));
   });
 });

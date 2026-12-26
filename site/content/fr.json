@@ -16,7 +16,8 @@
     "ticket_entete": "Ticket",
     "ticket_total": "Total",
     "ticket_merci": "Merci de votre visite",
-    "defiler_touches": ", ou utilisez les flèches"
+    "defiler_touches": ", ou utilisez les flèches",
+    "guide": "Le guide"
   },
   "nav": {
     "accueil": "Accueil",
@@ -202,5 +203,54 @@
       ],
       "total": "Disponible"
     }
+  },
+  "guide": {
+    "accueil": [
+      "Bonjour ! Je vous fais visiter ?",
+      "On commence au magasin.",
+      "Et voici son agence.",
+      "Cinq talents, une équipe.",
+      "La suite s'écrit avec vous.",
+      "Choisissez une porte, je vous suis.",
+      ""
+    ],
+    "terrain": [
+      "Je vous accompagne au magasin.",
+      "",
+      "",
+      "",
+      "À vous de tenir la caisse !",
+      "On continue ?"
+    ],
+    "batir": [
+      "Prêt pour 30 jours de chantier ?",
+      "",
+      "",
+      "",
+      "Faites glisser les jours.",
+      "On continue ?"
+    ],
+    "signer": [
+      "Vous avez un stylo ?",
+      "",
+      "",
+      "",
+      "À vous de signer !",
+      "On continue ?"
+    ],
+    "livrer": [
+      "Venez voir ce qui est sorti.",
+      "",
+      "",
+      "",
+      "Passez d'un projet à l'autre.",
+      "Dernière étape !"
+    ],
+    "contact": [
+      "Voilà, c'est ici qu'on se parle.",
+      "",
+      "Passez la carte, le ticket sort.",
+      ""
+    ]
   }
 }

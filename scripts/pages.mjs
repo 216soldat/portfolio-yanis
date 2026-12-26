@@ -131,7 +131,7 @@ ${apercu(t, profil, lang, url(lang, page), titre)}
   <button class="son verre" data-flou="9" type="button" aria-pressed="false" aria-label="${esc(t.meta.musique)}" title="${esc(t.meta.musique)}"><i></i><i></i><i></i><i></i></button>
 </header>
 <main>
-  <section class="keynote" style="--n:${p.diapos.length}"${page === 'accueil' ? ' data-objets="tete magasin agence talents terminal"' : ''}>
+  <section class="keynote" style="--n:${p.diapos.length}"${page === 'accueil' ? ' data-objets="magasin agence talents terminal"' : ''}>
     <div class="diapos">
       <div class="diapo"><h1>${esc(p.titre)}</h1><p>${esc(p.sous)}</p></div>
       ${diapos}
@@ -142,6 +142,7 @@ ${apercu(t, profil, lang, url(lang, page), titre)}
   </section>
   ${suivante ? `<a class="suite" href="${url(lang, suivante)}"><small>${esc(t.meta.suivant)}</small><span>${esc(t.nav[suivante])}</span></a>` : ''}
 </main>
+<div class="guide" data-grand="${page === 'accueil' ? 'oui' : 'non'}" data-mots="${esc(JSON.stringify(t.guide[page]))}"><button type="button" aria-label="${esc(t.meta.guide)}"><canvas></canvas></button><p class="guide-bulle" aria-hidden="true"></p></div>
 </body>
 </html>
 `;

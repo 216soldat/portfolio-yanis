@@ -46,7 +46,7 @@ vec3 fond(vec2 p, float dedans) {
   }
   // quatre lectures décalées : les contours du personnage sont lissés
   vec2 k = vec2(.42, .16) / R, j = vec2(-.16, .42) / R;
-  vec4 o = lisse > .5 ? (texture2D(P, v + k) + texture2D(P, v - k) + texture2D(P, v + j) + texture2D(P, v - j)) * .25 : texture2D(P, v);
+  vec4 o = lisse > .5 && dedans < .5 ? (texture2D(P, v + k) + texture2D(P, v - k) + texture2D(P, v + j) + texture2D(P, v - j)) * .25 : texture2D(P, v);
   return c * (1. - o.a) + o.rgb;
 }
 float goutte(vec2 p) {
@@ -68,12 +68,11 @@ void main() {
     vec2 q = mix(M, p, zoom);
     vec3 v = vec3(0.);
     // dispersion : chaque couleur traverse le verre avec son propre angle
-    for (float i = 0.; i < 7.; i++) {
-      float s = i / 6.;
+    for (float i = 0.; i < 3.; i++) {
+      float s = i / 2.;
       vec3 w = max(vec3(1. - s * 2., 1. - abs(s * 2. - 1.), s * 2. - 1.), 0.);
       v += fond(q - n * b * (.9 + s * .2), 1.) * w;
     }
-    v /= vec3(2., 3., 2.);
     float bord = pow(1. - t, 9.), l = dot(n, normalize(vec2(-.55, .83)));
     v *= 1. - clair * .3 * pow(1. - t, 5.) * (1. - .7 * abs(l));
     v += bord * (.12 + .8 * pow(abs(l), 3.));
@@ -297,15 +296,17 @@ async function monter(section, canvas, signal) {
   }));
   const N = diapos.length;
   const brouillon = document.createElement('canvas');
+  let fige = false;
+  let vide = false;
   let W = 0;
   let H = 0;
   // réglage trouvé sur la page précédente : une machine lente ne repart pas de zéro
   const racine = document.documentElement;
   const regime = (() => { try { return JSON.parse(sessionStorage.getItem('regime')); } catch { return null; } })() || {};
-  let qualite = Math.min(devicePixelRatio || 1, 1.5, regime.qualite || 9);
+  let qualite = Math.min(devicePixelRatio || 1, 1.5, regime.qualite || 9, Math.max(0.75, Math.sqrt(2.3e6 / (innerWidth * innerHeight))));
   racine.classList.toggle('leger', !!regime.leger);
   // le personnage est dessiné plus grand que l'écran puis réduit : contours nets
-  let finesse = regime.finesse || Math.max(1, 1.6 / qualite);
+  let finesse = regime.finesse || Math.max(1, 1.4 / qualite);
   function alleger() {
     if (finesse > 1) finesse = 1;
     else if (qualite > 1) qualite = Math.max(1, qualite * 0.8);
@@ -324,6 +325,8 @@ async function monter(section, canvas, signal) {
     canvas.height = Math.round(h * qualite);
     cS.taille(canvas.width >> 1, canvas.height >> 1);
     cP.taille(objet ? Math.round(canvas.width * finesse) : 1, objet ? Math.round(canvas.height * finesse) : 1);
+    fige = false;
+    vide = false;
     if (w === W && h === H) return;
     W = w; H = h;
     for (const d of diapos) d.faite = false;
@@ -356,17 +359,14 @@ async function monter(section, canvas, signal) {
     dernier = performance.now();
   }, { passive: true, signal });
 
-  addEventListener('pointerdown', (e) => {
-    if (!e.target.closest('a, button')) tuiles?.toucher([(e.clientX * 2 - W) / H, (H - e.clientY * 2) / H]);
-  }, { passive: true, signal });
-
   const M = [0.7, 0.3];
   const G = [0.9, 0.1];
   let r = 0;
   let avant = performance.now();
   let brut = avant;
-  let lent = -60; // on laisse passer le chargement avant de juger la machine
-  let loupe = 1;
+  let lent = -30; // on laisse passer le chargement avant de juger la machine
+  let lisseY = scrollY;
+  let pair = 0;
   const ne = avant / 1000;
 
   function image(t) {
@@ -378,14 +378,18 @@ async function monter(section, canvas, signal) {
     // si la machine peine, on allège l'image plutôt que la fluidité
     lent = ecart > 23 && ecart < 400 ? lent + 1 : Math.max(Math.min(lent + 1, 0), lent - 0.5);
     if (lent > 16) { lent = -20; alleger(); }
-    // 75 images par seconde au plus, même sur un écran 240 Hz ; 30 une fois la présentation passée
-    const passee = scrollY - section.offsetTop > section.offsetHeight;
-    if (t - avant < (passee ? 31 : 12.4)) return;
+    // la présentation passée, le fond se fige : plus rien à recalculer pendant la lecture
+    const passee = scrollY - section.offsetTop > section.offsetHeight - H * 0.02;
+    if (passee && fige) { avant = t; lisseY = scrollY; return; }
+    if (t - avant < 12.4) return; // 75 images par seconde au plus, même sur un écran 240 Hz
+    fige = passee;
     const dt = Math.min(0.25, (t - avant) / 1000);
     avant = t;
 
     const pas = H * 1.2;
-    const y = scrollY - section.offsetTop;
+    // la molette avance par crans : la scène les adoucit, la page défile normalement
+    lisseY += (scrollY - lisseY) * (passee || Math.abs(scrollY - lisseY) > H * 3 ? 1 : 1 - Math.exp(-dt * 13));
+    const y = lisseY - section.offsetTop;
     const s = Math.min(N - 1, Math.max(0, y / pas));
     const k = Math.min(N - 1, Math.floor(s));
     const f = s - k;
@@ -407,28 +411,37 @@ async function monter(section, canvas, signal) {
     G[0] += (M[0] + Math.cos(s0 * 0.9) * 0.42 - G[0]) * g;
     G[1] += (M[1] + Math.sin(s0 * 1.1) * 0.36 - G[1]) * g;
 
-    // sur le visage, la lentille s'efface pour laisser voir le sourire
-    loupe += ((tuiles?.proche() ? 0.45 : 1) - loupe) * (1 - Math.exp(-dt * 6));
-    const repos = (objet ? (asp < 0.95 ? 0.11 : 0.17) : asp < 0.8 ? 0.2 : 0.3) * doux(0, 0.2, k === 0 ? 1 : f) * (1 - doux(0.05, 0.5, decale)) * loupe;
+    const repos = (objet ? (asp < 0.95 ? 0.11 : 0.17) : asp < 0.8 ? 0.2 : 0.3) * doux(0, 0.2, k === 0 ? 1 : f) * (1 - doux(0.05, 0.5, decale));
     const tout = 2 * Math.hypot(asp, 1) + 0.4;
     r = repos + (tout - repos) * croit ** 1.7;
 
     document.documentElement.classList.toggle('debut', y < H * 0.12);
     gl.disable(gl.BLEND);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, cS.fb);
-    gl.viewport(0, 0, cS.w, cS.h);
-    gl.useProgram(soie.p);
-    gl.uniform2f(soie.u.R, cS.w, cS.h);
-    gl.uniform1f(soie.u.T, s0 + 20);
-    plein();
-    if (tuiles && decale < 1) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, cP.fb);
-      gl.viewport(0, 0, cP.w, cP.h);
-      tuiles.dessiner({ k, f, s0, asp, decale, w: cP.w, h: cP.h, souris: M, vise: vise && t - dernier < 3500 ? vise : null, dt });
-    } else if (objet) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, cP.fb);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+    // le fond bouge lentement : une image sur deux suffit
+    if (pair++ % 2 === 0 || passee) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, cS.fb);
+      gl.viewport(0, 0, cS.w, cS.h);
+      gl.useProgram(soie.p);
+      gl.uniform2f(soie.u.R, cS.w, cS.h);
+      gl.uniform1f(soie.u.T, s0 + 20);
+      plein();
+    }
+    if (objet) {
+      if (tuiles?.aChauffer()) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, cP.fb);
+        gl.viewport(0, 0, 8, 8);
+        for (const [k1, f1] of [[0, 0.5], [1, 0], [1, 0.5]]) tuiles.dessiner({ k: k1, f: f1, s0, asp, decale: 0, h: 8, vise: null, dt: 0 });
+        vide = false;
+      }
+      const rien = !tuiles || decale >= 1 || (k === 0 && f < 0.12);
+      if (!rien || !vide) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, cP.fb);
+        gl.viewport(0, 0, cP.w, cP.h);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        if (!rien) tuiles.dessiner({ k, f, s0, asp, decale, h: cP.h, vise: vise && t - dernier < 3500 ? vise : null, dt });
+      }
+      vide = rien;
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -450,7 +463,7 @@ async function monter(section, canvas, signal) {
     gl.uniform1f(u.zoom, 0.8 + 0.2 * doux(0.2, 0.8, f));
     gl.uniform1f(u.passe, doux(0.24, 0.4, f));
     gl.uniform1f(u.decale, decale);
-    gl.uniform1f(u.lisse, tuiles && k === 0 ? 1 : 0);
+    gl.uniform1f(u.lisse, tuiles ? 1 : 0);
     gl.uniform1f(u.textes, decale < 1 ? 1 : 0);
     plein();
   }

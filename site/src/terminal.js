@@ -1,19 +1,35 @@
-// Terminal de paiement en 3D (modèle exporté de Blender).
+// Terminal de paiement en 3D : le même que sur l'accueil (formes3d.js).
 // L'image fixe reste affichée tant que la 3D n'a pas vraiment dessiné, et revient si elle tombe.
 // Glisser pour le tourner, toucher (ou poser la carte) pour payer.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { bip } from './son.js';
-import modele from './modeles/terminal.glb?url';
+import { modeler, OCTETS, PAS } from './formes3d.js';
 
-const ECRAN_REPOS = new THREE.Color(0.12, 0.16, 0.22);
+const ECRAN_REPOS = new THREE.Color(0.02, 0.035, 0.08);
 const ECRAN_OK = new THREE.Color(0.05, 0.6, 0.25);
 
 // rend la main au navigateur entre deux étapes lourdes
 const souffler = () => new Promise((r) => setTimeout(r, 30));
-const chargeur = new GLTFLoader();
-const charger = () => chargeur.loadAsync(modele).catch(() => new Promise((ok) => setTimeout(ok, 1000)).then(() => chargeur.loadAsync(modele)));
+
+// un morceau du modèle, avec ses couleurs par sommet
+function piece(nom, reglages) {
+  const { sommets, faces, n } = modeler(nom);
+  const p = new Int16Array(sommets.buffer);
+  const s8 = new Int8Array(sommets.buffer);
+  const [pos, nor, tons] = [0, 0, 0].map(() => new Float32Array(n * 3));
+  const c = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < 3; k++) { pos[i * 3 + k] = p[i * 8 + k] / PAS; nor[i * 3 + k] = s8[i * OCTETS + 8 + k] / 127; }
+    c.setRGB(...[12, 13, 14].map((k) => sommets[i * OCTETS + k] / 255), THREE.SRGBColorSpace).toArray(tons, i * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(tons, 3));
+  g.setIndex(new THREE.BufferAttribute(faces, 1));
+  return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0, ...reglages }));
+}
 
 export async function initTerminal(el, auToucher) {
   let vue = null;
@@ -47,7 +63,6 @@ function confirmer(el) {
 
 async function monter(el, auToucher, fin, tombe) {
   const { signal } = fin;
-  const gltf = await charger();
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   const canvas = renderer.domElement;
   signal.addEventListener('abort', () => {
@@ -58,9 +73,9 @@ async function monter(el, auToucher, fin, tombe) {
   });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (!signal.aborted) { fin.abort(); tombe(); } });
   addEventListener('pagehide', (e) => { if (e.persisted) renderer.forceContextLoss(); }, { signal });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.debug.checkShaderErrors = false; // cette vérification fige la page
   el.prepend(canvas);
 
@@ -68,34 +83,31 @@ async function monter(el, auToucher, fin, tombe) {
   await souffler();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.35;
+  scene.environmentIntensity = 0.38;
   await souffler();
   if (signal.aborted) return null;
   const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 10);
   cam.position.set(0, 0.32, 0.42);
   cam.lookAt(0, 0, 0);
-  const cle = new THREE.DirectionalLight(0xffd9b0, 2.2);
+  const cle = new THREE.DirectionalLight(0xffe2c4, 1.7);
   cle.position.set(0.4, 0.6, 0.5);
-  const contre = new THREE.DirectionalLight(0x8fb0ff, 1.4);
+  const contre = new THREE.DirectionalLight(0x8fc0ff, 2);
   contre.position.set(-0.5, 0.2, -0.6);
   scene.add(cle, contre);
 
   const pivot = new THREE.Group();
   scene.add(pivot);
-  let ecran = null;
-  let coche = null;
-
+  const verre = piece('ecran', { vertexColors: false, color: 0x0a0f22, roughness: 0.18, emissiveIntensity: 1 });
+  const ecran = verre.material;
+  ecran.emissive.copy(ECRAN_REPOS);
+  const signe = piece('coche', { emissive: 0xffffff, emissiveIntensity: 0, transparent: true, opacity: 0 });
+  const coche = signe.material;
   {
-    const m = gltf.scene;
-    m.traverse((o) => {
-      if (!o.isMesh) return;
-      const nom = o.material.name || '';
-      if (nom.includes('Ecran')) { ecran = o.material; ecran.emissive.copy(ECRAN_REPOS); ecran.emissiveIntensity = 1.6; }
-      if (nom.includes('Coche')) { coche = o.material; coche.emissiveIntensity = 0; coche.transparent = true; coche.opacity = 0; }
-    });
-    // centre le modèle ; Blender (Z vers le haut) → glTF (Y vers le haut) : l'écran regarde le ciel
-    const boite = new THREE.Box3().setFromObject(m);
-    m.position.sub(boite.getCenter(new THREE.Vector3()));
+    // le terminal est couché, écran vers le ciel ; le pivot le redresse vers la caméra
+    const m = new THREE.Group();
+    m.scale.setScalar(0.112);
+    m.rotation.x = -Math.PI / 2;
+    m.add(piece('boitier'), verre, signe);
     pivot.add(m);
     pivot.rotation.set(0.75, 0.45, 0);
   }
@@ -163,11 +175,12 @@ async function monter(el, auToucher, fin, tombe) {
       pivot.rotation.x += (0.75 - pivot.rotation.x) * 0.02;
     }
     pivot.position.y = Math.sin(t * 1.2) * 0.004;
-    if (ecran && coche) {
+    {
       const ok = okDepuis > 0 ? Math.min(1, (performance.now() - okDepuis) / 180) : 0;
       ecran.emissive.copy(ECRAN_REPOS).lerp(ECRAN_OK, ok);
       coche.opacity = ok;
-      coche.emissiveIntensity = ok * 6;
+      coche.emissiveIntensity = ok * 1.2;
+      signe.visible = ok > 0;
     }
     renderer.render(scene, cam);
     if (canvas.width > 1 && !renderer.getContext().isContextLost()) el.classList.add('actif');

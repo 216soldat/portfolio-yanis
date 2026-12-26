@@ -16,7 +16,8 @@
     "ticket_entete": "Receipt",
     "ticket_total": "Total",
     "ticket_merci": "Thank you for visiting",
-    "defiler_touches": ", or use the arrow keys"
+    "defiler_touches": ", or use the arrow keys",
+    "guide": "The guide"
   },
   "nav": {
     "accueil": "Home",
@@ -202,5 +203,54 @@
       ],
       "total": "Available"
     }
+  },
+  "guide": {
+    "accueil": [
+      "Hello! Shall I show you around?",
+      "We start on the shop floor.",
+      "And this is his agency.",
+      "Five talents, one team.",
+      "The next part is with you.",
+      "Pick a door, I'll follow.",
+      ""
+    ],
+    "terrain": [
+      "I'll walk you through the shop.",
+      "",
+      "",
+      "",
+      "Your turn at the till!",
+      "Shall we go on?"
+    ],
+    "batir": [
+      "Ready for 30 days of building?",
+      "",
+      "",
+      "",
+      "Slide through the days.",
+      "Shall we go on?"
+    ],
+    "signer": [
+      "Got a pen?",
+      "",
+      "",
+      "",
+      "Your turn to sign!",
+      "Shall we go on?"
+    ],
+    "livrer": [
+      "Come and see what shipped.",
+      "",
+      "",
+      "",
+      "Browse the projects.",
+      "Last stop!"
+    ],
+    "contact": [
+      "Here is where we talk.",
+      "",
+      "Tap the card, the receipt prints.",
+      ""
+    ]
   }
 }
