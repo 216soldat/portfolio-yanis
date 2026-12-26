@@ -12,7 +12,7 @@ const SITE = 'https://www.yanisbouchouka.com';
 test('contact.php envoie le message, refuse le reste', { skip: !php && 'PHP absent' }, async () => {
   const d = mkdtempSync(join(tmpdir(), 'mail-'));
   const boite = join(d, 'mail');
-  const serveur = spawn('php', ['-d', `sendmail_path=tee ${boite}`, '-d', `sys_temp_dir=${d}`, '-S', '127.0.0.1:8123', '-t', resolve('site/public')], { stdio: 'ignore' });
+  const serveur = spawn('php', ['-d', `sendmail_path=tee -a ${boite}`, '-d', `sys_temp_dir=${d}`, '-S', '127.0.0.1:8123', '-t', resolve('site/public')], { stdio: 'ignore' });
   const poster = (champs, entetes = {}) => fetch('http://127.0.0.1:8123/contact.php', { method: 'POST', redirect: 'manual', body: new URLSearchParams(champs), headers: { Accept: 'application/json', Origin: SITE, ...entetes } });
   const bon = { nom: 'Élodie Test', email: 'elodie@exemple.fr', message: 'Bonjour,\nça marche ? été', langue: 'en' };
   try {
@@ -31,9 +31,10 @@ test('contact.php envoie le message, refuse le reste', { skip: !php && 'PHP abse
     const mail = readFileSync(boite, 'utf8').replace(/\r/g, '');
     const coupe = mail.indexOf('\n\n');
     assert.match(mail, /^To: contact@yanisbouchouka\.com$/m);
+    assert.match(mail, /^To: yanisbouchouka03@gmail\.com$/m);
     assert.match(mail, /^Reply-To: <elodie@exemple\.fr>$/m);
     assert.doesNotMatch(mail.slice(0, coupe), /^Bcc/mi);
-    const corps = Buffer.from(mail.slice(coupe), 'base64').toString();
+    const corps = Buffer.from(mail.slice(coupe).split('\nTo: ')[0], 'base64').toString();
     assert.match(corps, /Bonjour,\nça marche \? été/);
 
     const sansScript = await poster(bon, { Accept: 'text/html' });

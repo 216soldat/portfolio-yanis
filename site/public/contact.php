@@ -1,7 +1,8 @@
 <?php
-// Reçoit le formulaire de contact et l'envoie dans la boîte mail de Yanis.
+// Reçoit le formulaire de contact et l'envoie dans les boîtes mail de Yanis.
 // S'exécute sur l'hébergement OVH ; la copie du site chez Cloudflare envoie aussi ses messages ici.
 const BOITE = 'contact@yanisbouchouka.com';
+const DESTINATAIRES = [BOITE, 'yanisbouchouka03@gmail.com'];
 const SITES = ['https://www.yanisbouchouka.com', 'https://yanisbouchouka.com', 'https://portfolio-yanis.witeklemochexd.workers.dev'];
 
 $origine = $_SERVER['HTTP_ORIGIN'] ?? '';
@@ -55,7 +56,12 @@ $entetes = implode("\r\n", [
     'Content-Type: text/plain; charset=UTF-8',
     'Content-Transfer-Encoding: base64',
 ]);
-if (!@mail(BOITE, $code('Message de ' . $court[0]), chunk_split(base64_encode($corps)), $entetes)) finir(502, 'erreur');
+// un envoi par boîte : si l'une refuse, l'autre reçoit quand même
+$partis = 0;
+foreach (DESTINATAIRES as $boite) {
+    if (@mail($boite, $code('Message de ' . $court[0]), chunk_split(base64_encode($corps)), $entetes)) $partis++;
+}
+if (!$partis) finir(502, 'erreur');
 $passes[] = time();
 @file_put_contents($fichier, implode(' ', $passes), LOCK_EX);
 finir(200, 'envoye');
